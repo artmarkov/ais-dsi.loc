@@ -8,8 +8,8 @@ return [
     'transport' => [
         'class' => 'Swift_SmtpTransport',
         'host' => env('SMTP_HOST'),
-        'username' => env('SMTP_USERNAME'),
-        'password' => env('SMTP_PASSWORD'),
+//        'username' => env('SMTP_USERNAME'),
+//        'password' => env('SMTP_PASSWORD'),
         'port' => env('SMTP_PORT'),
         'encryption' => env('ENCRYPTION'),
         'streamOptions' => ['ssl' => ['allow_self_signed' => true, 'verify_peer' => false, 'verify_peer_name' => false],]

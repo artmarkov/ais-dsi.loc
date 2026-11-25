@@ -4,7 +4,7 @@ return [
     'robotEmail' => env('ROBOT_EMAIL'),    
     'supportEmail' => env('SUPPORT_EMAIL'),
     'user.passwordResetTokenExpire' => 3600,
-    'version' => '2.1.0',
+    'version' => '2.2.1',
     'bsVersion' => '3.x',
     'bsDependencyEnabled' => false,
 ];

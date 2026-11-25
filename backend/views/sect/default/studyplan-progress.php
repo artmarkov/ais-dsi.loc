@@ -10,9 +10,16 @@ use yii\widgets\Pjax;
 
 $this->title = Yii::t('art/guide', 'Group Progress');
 $this->params['breadcrumbs'][] = $this->title;
-$editMarks = function ($models, $key, $index, $widget) {
+//echo '<pre>' . print_r(\yii\helpers\ArrayHelper::toArray($models), true) . '</pre>'; die();
+$is_schedule_exists = SubjectScheduleStudyplanView::getScheduleIsExist($models['data'][0]['subject_sect_studyplan_id'], 0);
+
+$lessonDates = \yii\helpers\ArrayHelper::getColumn($models['data'][0]['lesson_timestamp'], 'lesson_date');
+$lessonItems = LessonItems::isLessonAllExist($models['data'][0]['subject_sect_studyplan_id'], 0, $lessonDates);
+$lessons = \yii\helpers\ArrayHelper::index($lessonItems, 'lesson_date');
+
+$editMarks = function ($models, $key, $index, $widget) use($is_schedule_exists, $lessons) {
     $content = [];
-    if (SubjectScheduleStudyplanView::getScheduleIsExist($models['subject_sect_studyplan_id'], $models['studyplan_subject_id'])) {
+    if ($is_schedule_exists) {
         $content += [2 => Html::a('<span class="glyphicon glyphicon-plus" aria-hidden="true"></span>',
             Url::to(['/sect/default/studyplan-progress', 'id' => $models['subject_sect_id'], 'subject_sect_studyplan_id' => $models['subject_sect_studyplan_id'], 'mode' => 'create']),
             [
@@ -25,16 +32,16 @@ $editMarks = function ($models, $key, $index, $widget) {
         )];
     }
     foreach ($models['lesson_timestamp'] as $id => $item) {
-        if ($lesson_items_id = LessonItems::isLessonExist($models['subject_sect_studyplan_id'], 0, $item['lesson_date'])) {
+        if (isset($lessons[$item['lesson_date']])) {
             $content += [$id + 3 => Html::a('<span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>',
-                    Url::to(['/sect/default/studyplan-progress', 'id' => $models['subject_sect_id'], 'objectId' => $lesson_items_id, 'mode' => 'update']), [
+                    Url::to(['/sect/default/studyplan-progress', 'id' => $models['subject_sect_id'], 'objectId' => $lessons[$item['lesson_date']]['id'], 'mode' => 'update']), [
                         'title' => Yii::t('art', 'Update'),
                         'data-method' => 'post',
                         'data-pjax' => '0',
                         'class' => 'btn btn-xxs btn-link',
                     ])
                 . Html::a('<span class="glyphicon glyphicon-trash" aria-hidden="true"></span>',
-                    Url::to(['/sect/default/studyplan-progress', 'id' => $models['subject_sect_id'], 'objectId' => $lesson_items_id, 'mode' => 'delete']), [
+                    Url::to(['/sect/default/studyplan-progress', 'id' => $models['subject_sect_id'], 'objectId' => $lessons[$item['lesson_date']]['id'], 'mode' => 'delete']), [
                         'title' => Yii::t('art', 'Delete'),
                         'class' => 'btn btn-xxs btn-link',
                         'data' => [

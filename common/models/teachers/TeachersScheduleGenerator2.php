@@ -4,6 +4,7 @@ namespace common\models\teachers;
 
 use artsoft\helpers\ArtHelper;
 use artsoft\helpers\DocTemplate;
+use artsoft\helpers\RefBook;
 use artsoft\helpers\Schedule;
 use artsoft\helpers\StringHelper;
 use common\models\studyplan\StudyplanSubjectHist;
@@ -36,11 +37,11 @@ class TeachersScheduleGenerator2
     public function __construct($model_date)
     {
         $this->plan_year = $model_date->plan_year;
-        $this->teachers_list = $model_date->teachers_list;
-        $this->subject_type_flag = $model_date->subject_type_flag;
+        $this->teachers_list =  array_keys(RefBook::find('teachers_fio')->getList());
+        $this->subject_type_flag = true;
         $this->limit_up_flag = $model_date->limit_up_flag ?? true;
         $this->time_min = Schedule::encodeTime(Yii::$app->settings->get('module.generator_time_min', 8) . ':00');
-        $this->time_max = Schedule::encodeTime(Yii::$app->settings->get('module.generator_time_max', 21) . ':00');
+        $this->time_max = Schedule::encodeTime(Yii::$app->settings->get('module.generator_time_max', 20) . ':00');
         $this->day_time = $this->time_max - $this->time_min;
         $this->time_limit = [
             1000 => Yii::$app->settings->get('module.generator_time_limit', 4) * 60 * 60,
@@ -48,7 +49,7 @@ class TeachersScheduleGenerator2
         ];
         $this->time_per = Yii::$app->settings->get('module.generator_time_per', 30) * 60;
         $this->getTeacherInfo();
-//        echo '<pre>' . print_r($this->time_limit, true) . '</pre>';
+//        echo '<pre>' . print_r($this->teachers_list, true) . '</pre>';
     }
 
     protected function getModelsData()

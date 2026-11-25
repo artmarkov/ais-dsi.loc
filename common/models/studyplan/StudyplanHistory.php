@@ -46,7 +46,7 @@ class StudyplanHistory
 
     protected function getProgressData()
     {
-        $models = LessonProgressView::find()->where(['studyplan_id' => $this->studyplan_id])->asArray()->all();
+        $models = (new Query())->from('studyplan_subject_teachers_view')->where(['studyplan_id' => $this->studyplan_id])->asArray()->all();
         $studyplanSubjectIds = ArrayHelper::getColumn($models, 'studyplan_subject_id');
 
         $modelsMarksCertif = ArrayHelper::index((new Query())->from('attestation_items_view')

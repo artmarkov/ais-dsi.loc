@@ -53,9 +53,10 @@ class LessonProgress extends \artsoft\db\ActiveRecord
 
     public function afterFind()
     {
-        $this->lesson_test_id = $this->lessonItems ? $this->lessonItems->lesson_test_id : null;
-        $this->lesson_topic = $this->lessonItems ? $this->lessonItems->lesson_topic : null;
-        $this->lesson_rem = $this->lessonItems ? $this->lessonItems->lesson_rem : null;
+        $modelLessons = $this->lessonItems;
+        $this->lesson_test_id = $modelLessons ? $modelLessons->lesson_test_id : null;
+        $this->lesson_topic = $modelLessons ? $modelLessons->lesson_topic : null;
+        $this->lesson_rem = $modelLessons ? $modelLessons->lesson_rem : null;
         parent::afterFind();
     }
 
@@ -63,6 +64,7 @@ class LessonProgress extends \artsoft\db\ActiveRecord
     {
         return array_merge(parent::attributes(), ['lesson_test_id', 'lesson_topic', 'lesson_rem']);
     }
+
     /**
      * {@inheritdoc}
      */
@@ -70,7 +72,7 @@ class LessonProgress extends \artsoft\db\ActiveRecord
     {
         return [
             [['lesson_test_id'], 'integer'],
-          //  [['lesson_test_id'], 'required'], TODO сделать сценарий для индивид
+            //  [['lesson_test_id'], 'required'], TODO сделать сценарий для индивид
             [['lesson_topic'], 'string', 'max' => 512],
             [['lesson_rem'], 'string', 'max' => 1024],
             [['lesson_items_id', 'studyplan_subject_id', 'lesson_mark_id', 'version'], 'integer'],

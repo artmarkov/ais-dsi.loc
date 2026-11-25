@@ -24,7 +24,7 @@ class LessonController extends Controller
                  AND s.week_day = DATE_PART(\'dow\', to_timestamp(l.lesson_date+10800))
              WHERE plan_year = 2026 AND direction_id = 1000
              ORDER BY lesson_date')->queryAll();
-       /* $models = \Yii::$app->db->createCommand('SELECT DISTINCT teachers_id, lesson_items_id, lesson_date, hh.time_in, hh.time_out, hh.auditory_id FROM lesson_items_progress_studyplan_view l
+        $models = \Yii::$app->db->createCommand('SELECT DISTINCT teachers_id, lesson_items_id, lesson_date, hh.time_in, hh.time_out, hh.auditory_id FROM lesson_items_progress_studyplan_view l
 	    JOIN LATERAL (WITH ss AS (
     SELECT id, MAX(hist_id) as hist_id FROM subject_schedule_hist 
 		        WHERE updated_at <= l.created_at AND teachers_load_id = l.teachers_load_id 
@@ -35,7 +35,7 @@ class LessonController extends Controller
 		ON hh.teachers_load_id = l.teachers_load_id
              WHERE plan_year = 2025 AND direction_id = 1000 AND l.datetime_in is null
 	AND hh.week_day = DATE_PART(\'dow\', to_timestamp(l.lesson_date+10800))
-             ')->queryAll();*/
+             ')->queryAll();
                /* echo '<pre>' . print_r($models, true) . '</pre>';
         die();*/
 

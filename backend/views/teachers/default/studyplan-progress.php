@@ -25,10 +25,14 @@ $columnsHeader = [];
 foreach ($model['columns'] as $my => $qty) {
     $columnsHeader[] = ['content' => $my, 'options' => ['colspan' => $qty, 'class' => 'text-center']];
 }
-
-$editMarks = function ($model, $key, $index, $widget) use ($modelTeachers, $attestation_flag, $user_id) {
+$lessonDates = \yii\helpers\ArrayHelper::getColumn($model['data'][0]['lesson_timestamp'], 'lesson_date');
+$lessonItems = LessonItems::isLessonAllExist($model['data'][0]['subject_sect_studyplan_id'], 0, $lessonDates);
+$lessons = \yii\helpers\ArrayHelper::index($lessonItems, 'lesson_date');
+$is_schedule_exists = SubjectScheduleStudyplanView::getScheduleIsExist($model['data'][0]['subject_sect_studyplan_id'], 0);
+//echo '<pre>' . print_r($model, true) . '</pre>'; die();
+$editMarks = function ($model, $key, $index, $widget) use ($modelTeachers, $attestation_flag, $user_id, $lessons, $is_schedule_exists) {
     $content = [];
-    if (SubjectScheduleStudyplanView::getScheduleIsExist($model['subject_sect_studyplan_id'], 0)) {
+    if ($is_schedule_exists) {
         $content += [3 => Html::a('<span class="glyphicon glyphicon-plus" aria-hidden="true"></span>',
             \artsoft\Art::isBackend() ? ['/teachers/default/studyplan-progress', 'id' => $model['teachers_id'], 'subject_sect_studyplan_id' => $model['subject_sect_studyplan_id'], 'mode' => 'create'] :
                 ['/teachers/studyplan-progress/create', 'subject_sect_studyplan_id' => $model['subject_sect_studyplan_id']],
@@ -43,9 +47,7 @@ $editMarks = function ($model, $key, $index, $widget) use ($modelTeachers, $atte
         )];
     }
     $item = 0;
-    $lessonDates = \yii\helpers\ArrayHelper::getColumn($model['lesson_timestamp'], 'lesson_date');
-    $lessonItems = LessonItems::isLessonAllExist($model['subject_sect_studyplan_id'], 0, $lessonDates);
-    $lessons = \yii\helpers\ArrayHelper::index($lessonItems, 'lesson_date');
+
 //    echo '<pre>' . print_r($lessons, true) . '</pre>'; die();
     foreach ($model['lesson_timestamp'] as $id => $item) {
         if (isset($lessons[$item['lesson_date']])) {

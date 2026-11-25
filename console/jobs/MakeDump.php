@@ -14,7 +14,12 @@ class MakeDump extends \yii\base\BaseObject implements \yii\queue\JobInterface
     public function execute($queue)
     {
         $model = new Db();
-        $path = '@frontend/web/db/';
+        $module = Yii::$app->getModule('dbmanager');
+        $path = Yii::getAlias($module->dumpPath);
+
+        if (!is_dir($path)) {
+            FileHelper::createDirectory($path, 0775, true);
+        }
         $path = FileHelper::normalizePath(Yii::getAlias($path));
         if (file_exists($path)) {
             if (is_dir($path)) {

@@ -49,7 +49,7 @@ $columns = [
 ];
 foreach ($model['directions'] as $id => $name) {
     $columns[] = [
-        'attribute' => $id['teach'],
+        'attribute' => $id,
         'options' => ['style' => 'width:350px'],
         'value' => function ($model) use ($id, $modelTeachers) {
             $summ_teach = $model[$id]['teach'] ?? 0;

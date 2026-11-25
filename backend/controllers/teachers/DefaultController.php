@@ -9,13 +9,11 @@ use artsoft\models\User;
 use artsoft\widgets\Notice;
 use common\models\education\AttestationItems;
 use common\models\education\LessonItems;
-use common\models\education\LessonItemsProgressView;
 use common\models\education\LessonProgress;
 use common\models\education\LessonProgressView;
-use common\models\education\LessonTest;
 use common\models\education\ProgressConfirm;
 use common\models\education\ProgressConfirmIndiv;
-use common\models\education\search\LessonProgressViewSearch;
+use common\models\education\StudyplanSubjectTeachersView;
 use common\models\efficiency\search\TeachersEfficiencySearch;
 use common\models\efficiency\TeachersEfficiency;
 use common\models\guidejob\Bonus;
@@ -1911,14 +1909,23 @@ class DefaultController extends MainController
         $this->view->params['breadcrumbs'][] = ['label' => sprintf('#%06d', $id), 'url' => ['teachers/default/view', 'id' => $id]];
 
         $model_date = $this->modelDate;
+        $studyplanSubjectsPass = StudyplanSubjectHist::getStudyplanSubjectPass();
 
         if (!isset($model_date)) {
             throw new NotFoundHttpException("The model_date was not found.");
         }
 
-        $query = LessonProgressView::find()
-            ->where(new \yii\db\Expression(":teachers_id = any (string_to_array(teachers_list, ',')::int[])", [':teachers_id' => $id]))
-            ->andWhere(['=', 'plan_year', $model_date->plan_year]);
+        $query = StudyplanSubjectTeachersView::find()
+            ->where(['teachers_id' => $id])
+            ->andWhere(['=', 'plan_year', $model_date->plan_year])
+            ->andWhere(['not in', 'studyplan_subject_id', $studyplanSubjectsPass])
+            ->andWhere(['OR',
+                ['status' => Studyplan::STATUS_ACTIVE],
+                ['AND',
+                    ['status' => Studyplan::STATUS_INACTIVE],
+                    ['status_reason' => [1, 2, 4]]
+                ]
+            ]);
         $dataProvider = new ActiveDataProvider(['query' => $query, 'pagination' => [
             'pageSize' => Yii::$app->request->cookies->getValue('_grid_page_size', 20),
         ],

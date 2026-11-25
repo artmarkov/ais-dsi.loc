@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: school
+      POSTGRES_USER: school
+      POSTGRES_PASSWORD: localdev
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U school"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  php:
+    image: school/php:local
+    volumes:
+      - ../:/var/www/html:cached
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: school
+      DB_USER: school
+      DB_PASS: localdev
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: httpd:2.4-alpine
+    volumes:
+      - ../:/var/www/html:ro,cached
+      - ./apache/httpd.conf:/usr/local/apache2/conf/httpd.conf:ro
+      - ./apache:/usr/local/apache2/conf/extra:ro          # ← вместо трёх файлов
+      - ./certs:/usr/local/apache2/conf/ssl:ro
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    depends_on:
+      - php
+
+volumes:
+  db_data:

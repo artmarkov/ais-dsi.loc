@@ -9,7 +9,6 @@
     "issues": "https://github.com/yiisoft/yii2/issues?state=open",
     "forum": "http://www.yiiframework.com/forum/",
     "wiki": "http://www.yiiframework.com/wiki/",
-    "irc": "irc://irc.freenode.net/yii",
     "source": "https://github.com/yiisoft/yii2"
   },
   "minimum-stability": "dev",
@@ -18,22 +17,21 @@
     "php": ">=7.0.0",
     "yiisoft/yii2": "~2.0.13",
     "yiisoft/yii2-bootstrap": "~2.0.6",
-    "yiisoft/yii2-swiftmailer": "~2.0.6",
-    "vlucas/phpdotenv": "^2.4",
+    "yiisoft/yii2-swiftmailer": "~2.1.3",
+    "vlucas/phpdotenv": "^5.6",
     "bizley/migration": "^3.1",
     "yiisoft/yii2-jui": "~2.0",
     "yiisoft/yii2-authclient": "~2.1.0",
     "yiisoft/yii2-queue": "^2.3",
     "yiisoft/yii2-imagine": "^2.3",
     "yiidoc/yii2-timeago": "dev-master",
-    "dragonmantank/cron-expression": "^2.3",
+    "dragonmantank/cron-expression": "^3.3",
     "ikimea/browser": "~1.14",
-    "jisoft/yii2-sypexgeo": "*",
     "cjtterabytesoft/yii2-jvectormap": "*",
     "bower-asset/metismenu": "*",
     "bower-asset/pace": "*",
     "bower-asset/bootstrap-year-calendar": "~1.1",
-    "omgdef/yii2-multilingual-behavior": "~2.0",
+    "shirase55/yii2-multilingual-behavior": "~2.1.2",
     "rmrevin/yii2-fontawesome": "~2.12",
     "2amigos/yii2-transliterator-helper": "*",
     "kartik-v/yii2-widget-datepicker": "@dev",
@@ -48,13 +46,13 @@
     "nex/yii2-chosen": "*",
     "himiklab/yii2-sortable-grid-view-widget": "*",
     "yii2mod/yii2-bootstrap-notify": "*",
-    "2amigos/yii2-chartjs-widget" : "~2.0",
+    "2amigos/yii2-chartjs-widget": "~2.0",
     "antishov/yii2-morrisjs": "^1.1",
     "asinfotrack/yii2-flagicons": "^1.1",
     "trntv/yii2-aceeditor": "^2.0.0",
     "zhuravljov/yii2-queue-monitor": "~0.1",
     "artsoft/yii2-date-range-picker": "*",
-    "wbraganca/yii2-dynamicform": "*",
+    "open20/yii2-dynamicform": "*",
     "kartik-v/yii2-tree-manager": "@dev",
     "box/spout": "^3.3",
     "tinybutstrong/opentbs": "^1.10",
@@ -68,27 +66,33 @@
     "kartik-v/yii2-grid": "@dev",
     "kartik-v/yii2-widget-spinner": "dev-master",
     "2amigos/yii2-tinymce-widget": "~1.1",
-    "nterms/yii2-mailqueue": "*",
     "buttflattery/yii2-formwizard": "@dev",
     "phpoffice/phpword": "^1.2",
-    "dompdf/dompdf": "^2.0"
-
+    "dompdf/dompdf": "^2.0",
+    "guzzlehttp/guzzle": "^7.9",
+    "eseath/sypexgeo": "^2.3",
+    "nterms/yii2-mailqueue": "^0.0.16"
   },
   "require-dev": {
     "yiisoft/yii2-debug": "~2.1.0",
     "yiisoft/yii2-gii": "~2.1.0",
     "yiisoft/yii2-faker": "~2.0.0",
-    "codeception/base": "^2.4.0",
-    "phpunit/phpunit": "~5.7.27 || ~6.5.5",
-    "codeception/verify": "~0.5.0 || ~1.1.0",
-    "symfony/browser-kit": ">=2.7 <=4.2.4",
-    "guzzlehttp/guzzle": "^6.2",
-    "flow/jsonpath": "^0.3.4"
+    "codeception/codeception": "^4.2",
+    "codeception/module-yii2": "^1.1",
+    "codeception/module-asserts": "^2.0",
+    "codeception/module-filesystem": "^2.0",
+    "softcreatr/jsonpath": "^0.9",
+    "codeception/verify": "^2.0",
+    "phpunit/phpunit": "^9.6",
+    "symfony/browser-kit": "^5.4"
   },
   "config": {
     "process-timeout": 1800,
-    "github-oauth": {
-
+    "platform": {
+      "php": "8.1.31"
+    },
+    "allow-plugins": {
+      "yiisoft/yii2-composer": true
     },
     "fxp-asset": {
       "enabled": false
@@ -98,6 +102,18 @@
     {
       "type": "composer",
       "url": "https://asset-packagist.org"
+    },
+    {
+      "type": "package",
+      "package": {
+        "name": "bower-asset/eve",
+        "version": "0.5.4",
+        "type": "bower-asset",
+        "dist": {
+          "type": "zip",
+          "url": "https://github.com/adobe-webplatform/eve/archive/refs/tags/v0.5.4.zip"
+        }
+      }
     }
   ]
 }

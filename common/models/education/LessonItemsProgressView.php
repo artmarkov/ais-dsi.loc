@@ -3,6 +3,7 @@
 namespace common\models\education;
 
 use Yii;
+use yii\base\NotSupportedException;
 
 /**
  * This is the model class for table "lesson_items_progress_view".
@@ -67,5 +68,15 @@ class LessonItemsProgressView extends \artsoft\db\ActiveRecord
             'mark_rem' => Yii::t('art/guide', 'Mark Rem'),
             'teachers_list' => Yii::t('art/guide', 'Teachers List'),
         ];
+    }
+
+    public function beforeSave($insert)
+    {
+        throw new NotSupportedException('Модель над представлением доступна только для чтения.');
+    }
+
+    public function beforeDelete()
+    {
+        throw new NotSupportedException('Удаление через представление невозможно.');
     }
 }

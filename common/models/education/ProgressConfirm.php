@@ -125,6 +125,12 @@ class ProgressConfirm  extends \artsoft\db\ActiveRecord
         );
     }
 
+    public static function getDocStatusValue($val)
+    {
+        $ar = self::getDocStatusList();
+        return isset($ar[$val]) ? $ar[$val] : $val;
+    }
+
     public static function getDocStatusListOptions()
     {
         return array(

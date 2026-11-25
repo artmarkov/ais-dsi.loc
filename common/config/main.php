@@ -40,6 +40,10 @@ return [
     'bootstrap' => ['art', 'queue'],
     'language' => 'ru',
     'sourceLanguage' => 'en-US',
+    'aliases' => [
+        '@bower' => '@vendor/bower-asset',
+        '@npm'   => '@vendor/npm-asset',
+    ],
     'components' => [
         'art' => [
             'class' => 'artsoft\Art',
@@ -121,6 +125,10 @@ return [
                     'class' => \yii\queue\gii\Generator::class,
                 ],
             ],
+        ],
+        'dbmanager' => [
+            'class' => 'artsoft\dbmanager\DbmanagerModule',
+            'dumpPath' => '@frontend/runtime/db/',
         ],
     ],
 ];

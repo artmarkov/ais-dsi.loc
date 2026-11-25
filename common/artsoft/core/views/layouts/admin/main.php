@@ -18,6 +18,7 @@ use artsoft\models\Request;
 AppAsset::register($this);
 $assetBundle = ArtAsset::register($this);
 MetisMenuAsset::register($this);
+$dumpTs = \artsoft\components\DbVersionChecker::getDumpTimestamp();
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
@@ -39,11 +40,11 @@ MetisMenuAsset::register($this);
         <?php
         $logo = $assetBundle->baseUrl . '/images/art-logo-inverse.png';
         NavBar::begin([
-            'brandLabel' => Html::img($logo, ['class' => 'art-logo', 'alt' => 'ArtSoft CMS']) . '<b>ArtSoft</b> ' . Yii::t('art', 'Control Panel'),
+            'brandLabel' => Html::img($logo, ['class' => 'art-logo', 'alt' => 'ArtSoft CMS']) . '<b>ArtSoft</b> ' . ($dumpTs === true ? Yii::t('art', 'Control Panel') : 'Тестовый сервер'),
             'brandUrl' => Yii::$app->homeUrl,
             'options' => [
                 'class' => 'navbar-inverse navbar-static-top', //navbar-inverse navbar-default
-                'style' => 'margin-bottom: 0'
+                'style' => $dumpTs === true ? 'margin-bottom: 0' : 'margin-bottom: 0; background-color: #7f1d1d; border-color: #7f1d1d;'
             ],
             'innerContainerOptions' => [
                 'class' => 'container-fluid'
@@ -89,7 +90,7 @@ MetisMenuAsset::register($this);
             'items' => $menuItems,
         ]);
 
-//        echo LanguageSelector::widget(['display' => 'label']);
+        //        echo LanguageSelector::widget(['display' => 'label']);
 
         NavBar::end();
         ?>
@@ -100,6 +101,17 @@ MetisMenuAsset::register($this);
         <div class="container-fluid">
             <div class="row">
                 <div class="col-lg-12">
+                    <?php if ($dumpTs !== true): ?>
+                        <?php if ($dumpTs === null || (time() - $dumpTs) > 86400): ?>
+                            <div class="alert alert-danger">
+                                Внимание: копия базы прода не обновлялась более суток — restore не отработал.
+                            </div>
+                        <?php else: ?>
+                            <div class="alert alert-info">
+                                База скопирована с прода: <?= date('d.m.Y H:i', $dumpTs) ?>
+                            </div>
+                        <?php endif; ?>
+                    <?php endif; ?>
                     <?= \yii2mod\notify\BootstrapNotify::widget([
                         'clientOptions' => [
                             'offset' => [
@@ -143,7 +155,8 @@ MetisMenuAsset::register($this);
 </div>
 <footer class="footer">
     <div class="container">
-        <a title="debug" class="text-sm" href="<?= \yii\helpers\Url::to(['/service/debug']) ?>"><i class="fa fa-bug"></i></a>
+        <a title="debug" class="text-sm" href="<?= \yii\helpers\Url::to(['/service/debug']) ?>"><i
+                    class="fa fa-bug"></i></a>
         <?php if (Request::$request): ?>
             <span class="text-sm"><i class="fa fa-tag"></i><?= Request::$request->id ?></span>
             <span class="text-sm"><i class="fa fa-clock-o"></i><?= round(Request::getTimeSpent(), 2) ?>s</span>

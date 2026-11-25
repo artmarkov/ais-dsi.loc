@@ -117,8 +117,9 @@ $users_list = artsoft\models\User::getUsersListByCategory(['teachers', 'employee
                         'label' => 'Текущий этап',
                         'value' => function (Planfix $model)  {
                             $modelsItems = $model->getPlanfixActivities()->orderBy('id DESC')->one();
-                            return PlanfixActivity::getActivityCategoryValue($modelsItems['planfix_activity_category']);
-
+                            return $modelsItems !== null
+                                ? PlanfixActivity::getActivityCategoryValue($modelsItems['planfix_activity_category'])
+                                : null;
                         },
                         'format' => 'raw',
                     ],

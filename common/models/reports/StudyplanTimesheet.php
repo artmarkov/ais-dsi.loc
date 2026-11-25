@@ -78,7 +78,13 @@ class StudyplanTimesheet
         $models = (new Query())->from('studyplan_view')
             ->where(['plan_year' => $this->plan_year])
             ->andWhere(['<', 'doc_contract_start', $this->timestamp_out])
-//            ->andWhere(['status' => Studyplan::STATUS_ACTIVE])
+            ->andWhere(['OR',
+                ['status' => Studyplan::STATUS_ACTIVE],
+                ['AND',
+                    ['status' => Studyplan::STATUS_INACTIVE],
+                    ['status_reason' => [1, 2, 4]]
+                ]
+            ])
             ->andWhere(['programm_id' => $this->programm_id]);
         if ($this->subject_form_id) {
             $models = $models->andWhere(['subject_form_id' => $this->subject_form_id]);

@@ -21,7 +21,7 @@ use common\models\education\LessonMark;
 $models_sch = \common\models\schedule\SubjectScheduleStudyplanView::getScheduleIndiv($subject_key, $modelTeachers->id, $timestamp_in);
 $mark_list = LessonMark::getMarkLabelForStudent([LessonMark::PRESENCE,LessonMark::MARK,LessonMark::OFFSET_NONOFFSET,LessonMark::REASON_ABSENCE]);
 $subject = (new \yii\db\Query())
-    ->from('lesson_progress_view')
+    ->from('studyplan_subject_teachers_view')
     ->where(['=', 'subject_key', $subject_key])
     ->one();
 $division_list = \common\models\education\EducationCat::find()->select('division_list')

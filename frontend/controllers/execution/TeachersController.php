@@ -900,8 +900,8 @@ class TeachersController extends MainController
             $timestamp_in = $keyArray[1];
 
             $models = LessonItemsProgressView::find()
-                ->andWhere(new \yii\db\Expression(":teachers_id = any (string_to_array(teachers_list, ',')::int[])", [':teachers_id' => $id]))
                 ->where(['=', 'subject_key', $subject_key])
+                ->andWhere(['teachers_id' => $id])
                 ->andWhere(['=', 'lesson_date', $timestamp_in])
                 ->andWhere(['=', 'status', Studyplan::STATUS_ACTIVE])
                 ->all();

@@ -41,9 +41,6 @@ $config =  [
             'class' => '\kartik\tree\Module',
             // other module settings, refer detailed documentation
         ],
-        'dbmanager' =>  [
-            'class' => 'artsoft\dbmanager\DbmanagerModule',
-        ],
     ],
     'components' => [
         'request' => [
@@ -117,12 +114,13 @@ if (YII_DEBUG) {
     $config['bootstrap'][] = 'debug';
     $config['modules']['debug'] = [
         'class' => 'artsoft\DebugModule',
-       // 'allowedIPs' => ['*', '127.0.0.1', '::1']
+        'allowedIPs' => ['127.0.0.1', '::1']
     ];
 
     $config['bootstrap'][] = 'gii';
     $config['modules']['gii'] = [
         'class' => 'yii\gii\Module',
+        'allowedIPs' => ['127.0.0.1', '::1'], // только локально
     ];
 }
 

@@ -53,7 +53,7 @@ class TeachersScheduleGenerator
         $this->subject_type_id = $model_date->subject_type_id;
         $this->limit_up_flag = $model_date->limit_up_flag ?? true;
         $this->time_min = Schedule::encodeTime(Yii::$app->settings->get('module.generator_time_min', 8) . ':00');
-        $this->time_max = Schedule::encodeTime(Yii::$app->settings->get('module.generator_time_max', 21) . ':00');
+        $this->time_max = Schedule::encodeTime(Yii::$app->settings->get('module.generator_time_max', 20) . ':00');
         $this->day_time = $this->time_max - $this->time_min;
         $this->time_limit = [
             1000 => Yii::$app->settings->get('module.generator_time_limit', 4) * 60 * 60,

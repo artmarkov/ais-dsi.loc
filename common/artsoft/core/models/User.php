@@ -308,7 +308,7 @@ SQL;
             ->where(['=', 'status', User::STATUS_ACTIVE])
             ->andWhere(['id' => $ids])
             ->all();
-        return\yii\helpers\ArrayHelper::map($query, 'id', 'name');
+        return \yii\helpers\ArrayHelper::map($query, 'id', 'name');
     }
 
     /**

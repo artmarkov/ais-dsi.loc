@@ -150,8 +150,8 @@ class AttestationItems extends \artsoft\db\ActiveRecord
             ->andWhere([$vid_cert == 1 ? 'fin_cert' : 'med_cert' => true])
             ->column();
 
-        $active = LessonProgressView::find()
-            ->where(new \yii\db\Expression(":teachers_id = any (string_to_array(teachers_list, ',')::int[])", [':teachers_id' => $teachers_id]))
+        $active = (new Query())->from('studyplan_subject_teachers_view')
+            ->where(['teachers_id' => $teachers_id])
             ->andWhere(['=', 'subject_key', $subject_key])
             ->andWhere(['plan_year' => $plan_year])
             ->andWhere(['OR',
@@ -212,8 +212,8 @@ class AttestationItems extends \artsoft\db\ActiveRecord
             ->andWhere([$vid_cert == 1 ? 'fin_cert' : 'med_cert' => true])
             ->column();
 
-        $active = LessonProgressView::find()
-            ->where(new \yii\db\Expression(":teachers_id = any (string_to_array(teachers_list, ',')::int[])", [':teachers_id' => $teachers_id]))
+        $active = (new Query())->from('studyplan_subject_teachers_view')
+            ->where(['teachers_id' => $teachers_id])
             ->andWhere(['=', 'subject_sect_studyplan_id', $subject_sect_studyplan_id])
             ->andWhere(['plan_year' => $plan_year])
             ->andWhere(['OR',
@@ -281,7 +281,7 @@ class AttestationItems extends \artsoft\db\ActiveRecord
             ->andWhere(['teachers_id' => $teachers_id])
             ->andWhere(['med_cert' => true])
             ->exists();
-        return !$exists ? LessonProgressView::find()
+        return !$exists ? (new Query())->from('studyplan_subject_teachers_view')
             ->where(['=', 'studyplan_subject_id', $studyplan_subject_id])
             ->andWhere(['plan_year' => $plan_year])
             ->andWhere(['med_cert' => true])

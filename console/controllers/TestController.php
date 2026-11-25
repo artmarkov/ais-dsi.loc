@@ -37,7 +37,6 @@ class TestController extends Controller
         ini_set('memory_limit', '1024M');
         $models = (new Query())->from('lesson_items_progress_studyplan_view')
             ->where(['subject_sect_studyplan_id' => 0])
-            ->andWhere(['direction_id' => 1000])
             ->andWhere(['plan_year' => 2025])
             ->all();
         foreach ($models as $model) {

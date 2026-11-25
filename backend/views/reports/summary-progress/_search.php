@@ -40,7 +40,7 @@ $form = ActiveForm::begin([
                                 'disabled' => false,
                             ])->label(Yii::t('art/studyplan', 'Plan Year'));
                         ?>
-<!--                        --><?php // $form->field($model_date, "vid_sert")->radioList([LessonTest::MIDDLE_ATTESTATION => 'Промежуточная аттестация', LessonTest::FINISH_ATTESTATION => 'Итоговая аттестация',])->label('Вид аттестации'); ?>
+                        <!--                        --><?php // $form->field($model_date, "vid_sert")->radioList([LessonTest::MIDDLE_ATTESTATION => 'Промежуточная аттестация', LessonTest::FINISH_ATTESTATION => 'Итоговая аттестация',])->label('Вид аттестации'); ?>
                     </div>
                 </div>
                 <div class="panel panel-default">
@@ -124,6 +124,8 @@ $form = ActiveForm::begin([
                                 ])->label(Yii::t('art/studyplan', 'Course'));
                                 ?>
                                 <?= $form->field($model_date, 'finish_flag')->checkbox()->label('Добавить оценки прошлых лет обучения');
+                                ?>
+                                <?= $form->field($model_date, 'expelled_flag')->checkbox()->label('Добавить отчисленных учеников');
                                 ?>
                             </div>
                         </div>

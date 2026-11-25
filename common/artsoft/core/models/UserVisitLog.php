@@ -155,13 +155,21 @@ class UserVisitLog extends ActiveRecord
     /**
      * @return geo data as array
      */
-    public function getGeoLocation() 
+    public function getGeoLocation()
     {
-        $geo = new \jisoft\sypexgeo\Sypexgeo();
-        
-        return $geo->get($this->ip);
-   
+        static $geo = null;
+
+        if ($geo === null) {
+            $geo = new \Eseath\SxGeo\SxGeo(Yii::getAlias('@common/data/SxGeoCityMax.dat'));
+        }
+
+        if (empty($this->ip)) {
+            return false;
+        }
+
+        return $geo->getCityFull($this->ip);
     }
+
 
     /**
      * Предыдущий успешный вход в систему

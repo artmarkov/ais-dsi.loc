@@ -41,7 +41,7 @@ trait TeachersLoadTrait
 
     public static function getTeachersForTeachersLoad($teachers_id)
     {
-       $teachersLoadIds = self::getTeachersSubjectAll($teachers_id);
+        $teachersLoadIds = self::getTeachersSubjectAll($teachers_id);
 
         $teachersIds = TeachersLoadView::find()
             ->select('teachers_id')
@@ -125,8 +125,8 @@ trait TeachersLoadTrait
     public function getSectNotice()
     {
         $tooltip = [];
-        $studentsFio = $this->getSectList();
         if ($this->subject_sect_studyplan_id !== 0) {
+            $studentsFio = $this->getSectList();
             if ($this->studyplan_subject_list == '') {
 //                $message = 'Группа ' . RefBook::find('sect_name_2')->getValue($this->subject_sect_studyplan_id) . ' не заполнена';
                 $message = 'Группа не заполнена';

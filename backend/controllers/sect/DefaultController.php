@@ -7,6 +7,7 @@ use backend\models\Model;
 use common\models\education\LessonItems;
 use common\models\education\LessonProgress;
 use common\models\education\LessonProgressView;
+use common\models\education\StudyplanSubjectTeachersView;
 use common\models\history\LessonItemsHistory;
 use common\models\history\SubjectScheduleHistory;
 use common\models\history\TeachersLoadHistory;
@@ -645,7 +646,7 @@ class DefaultController extends MainController
             $session->set('_progress_date_in', $model_date->date_in);
             $session->set('_progress_subject_sect_studyplan_id', $model_date->subject_sect_studyplan_id);
 
-            $models = LessonProgressView::getDataSect($model_date, $id);
+            $models = StudyplanSubjectTeachersView::getDataSect($model_date, $id);
             $timestamp = ArtHelper::getMonYearParams($model_date->date_in);
             $timestamp_in = $timestamp[0];
             $plan_year = ArtHelper::getStudyYearDefault(null, $timestamp_in);

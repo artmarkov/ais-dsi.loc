@@ -11,9 +11,10 @@ class Db extends Model
 {
     public function makeExportComand($db, $filePath)
     {
-        return sprintf("PGPASSWORD='%s' pg_dump -h %s -p 5432 -U %s -Ft --disable-triggers -d %s > %s",
+        return sprintf("PGPASSWORD='%s' pg_dump -h %s -p %s -U %s -Ft --disable-triggers -d %s > %s",
             $db->password,
             $this->getDsnAttribute('host', $db->dsn),
+            env('DB_PORT','5432'),
             $db->username,
             $this->getDsnAttribute('dbname', $db->dsn),
             $filePath);
@@ -21,9 +22,10 @@ class Db extends Model
 
     public function makeImportComand($db, $filePath, $dbName)
     {
-        return sprintf("PGPASSWORD='%s' pg_restore -h %s -p 5432 -U %s -d %s -c %s",
+        return sprintf("PGPASSWORD='%s' pg_restore -h %s -p %s -U %s -d %s -c %s",
             $db->password,
             $this->getDsnAttribute('host', $db->dsn),
+            env('DB_PORT','5432'),
             $db->username,
             $dbName,
             $filePath);

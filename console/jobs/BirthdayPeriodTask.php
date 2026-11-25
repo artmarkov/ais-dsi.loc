@@ -17,12 +17,12 @@ class BirthdayPeriodTask extends \yii\base\BaseObject implements \yii\queue\JobI
         $month = date('m', $timestamp);
         $year = date('Y', $timestamp);
         $models = $this->getDatesArray(null, $month, $year);
-        $mails_array = [Yii::$app->params['adminEmail']];
+//        $mails_array = [Yii::$app->params['adminEmail']];
 
         if (Yii::$app->settings->get('mailing.mailing_birthday_period') != '') {
             $mails = explode(',', Yii::$app->settings->get('mailing.mailing_birthday_period'));
             $mails = array_map('trim', $mails);
-            $mails_array = array_merge($mails_array, $mails);
+//            $mails_array = array_merge($mails_array, $mails);
         }
 
         if ($models) {

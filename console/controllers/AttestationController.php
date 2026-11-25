@@ -61,7 +61,7 @@ class AttestationController extends Controller
             WHERE lesson_mark_id IS NOT NULL 
 	        AND test_category = 2 
 	        AND med_cert IS TRUE 
-	        AND direction_id = 1000')
+	        ')
             ->queryAll();
         return $models;
     }

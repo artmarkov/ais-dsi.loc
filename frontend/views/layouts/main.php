@@ -24,6 +24,7 @@ ThemeAsset::register($this);
 $assetBundle = ArtAsset::register($this);
 MetisMenuAsset::register($this);
 AvatarAsset::register($this);
+$dumpTs = \artsoft\components\DbVersionChecker::getDumpTimestamp();
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
@@ -45,11 +46,11 @@ AvatarAsset::register($this);
         <?php
         $logo = $assetBundle->baseUrl . '/images/art-logo-inverse.png';
         NavBar::begin([
-            'brandLabel' => Html::img($logo, ['class' => 'art-logo', 'alt' => 'ArtCMS']) . '<b>' . Yii::t('art', 'AIS') . '</b> ' . Yii::$app->settings->get('general.title', 'Art Site'),
+            'brandLabel' => Html::img($logo, ['class' => 'art-logo', 'alt' => 'ArtCMS']) . '<b>' . Yii::t('art', 'AIS') . '</b> ' . Yii::$app->settings->get('general.title', 'Art Site') . ($dumpTs === true ? '' : ' Тестовый сервер'),
             'brandUrl' => Yii::$app->homeUrl,
             'options' => [
                 'class' => 'navbar-inverse navbar-static-top',
-                'style' => 'margin-bottom: 0'
+                'style' => $dumpTs === true ? 'margin-bottom: 0' : 'margin-bottom: 0; background-color: #7f1d1d; border-color: #7f1d1d;'
             ],
             'innerContainerOptions' => [
                 'class' => 'container-fluid'
@@ -84,7 +85,7 @@ AvatarAsset::register($this);
                 'linkOptions' => ['title' => 'Профиль пользователя'],
                 'visible' => true
             ];
-            if (!User::hasRole(['parents','student'])) {
+            if (!User::hasRole(['parents', 'student'])) {
                 $menuItems[] = [
                     'label' => '<i class="fa fa-envelope-o" style="margin-right: 5px;"></i>' . MailboxInbox::getLabelNewMail(),
                     'url' => '/mailbox/default/index',
@@ -131,6 +132,17 @@ AvatarAsset::register($this);
         <div class="container-fluid">
             <div class="row">
                 <div class="col-lg-12">
+                    <?php if ($dumpTs !== true): ?>
+                        <?php if ($dumpTs === null || (time() - $dumpTs) > 86400): ?>
+                            <div class="alert alert-danger">
+                                Внимание: копия базы прода не обновлялась более суток — restore не отработал.
+                            </div>
+                        <?php else: ?>
+                            <div class="alert alert-info">
+                                База скопирована с прода: <?= date('d.m.Y H:i', $dumpTs) ?>
+                            </div>
+                        <?php endif; ?>
+                    <?php endif; ?>
                     <!--                    --><? //= Alert::widget() ?>
                     <?= \yii2mod\notify\BootstrapNotify::widget([
                         'clientOptions' => [

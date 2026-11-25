@@ -6,6 +6,7 @@ use backend\models\Model;
 use common\models\education\LessonItems;
 use common\models\education\LessonProgress;
 use common\models\education\LessonProgressView;
+use common\models\education\StudyplanSubjectTeachersView;
 use common\models\history\ConsultScheduleHistory;
 use common\models\history\LessonItemsHistory;
 use common\models\history\SchoolplanPerformHistory;
@@ -32,6 +33,7 @@ use common\models\teachers\TeachersLoad;
 use Yii;
 use yii\data\ActiveDataProvider;
 use yii\db\Exception;
+use yii\db\Query;
 use yii\helpers\ArrayHelper;
 use yii\helpers\StringHelper;
 use yii\web\NotFoundHttpException;
@@ -58,8 +60,8 @@ class StudyplanController extends MainController
             throw new NotFoundHttpException("The model_date was not found.");
         }
 
-        $query = LessonProgressView::find()
-            ->where(new \yii\db\Expression(":teachers_id = any (string_to_array(teachers_list, ',')::int[])", [':teachers_id' => $model_date->teachers_id]))
+        $query = StudyplanSubjectTeachersView::find()
+            ->where(['teachers_id' => $model_date->teachers_id])
             ->andWhere(['=', 'plan_year', $model_date->plan_year])
             ->andWhere(['OR',
                 ['status' => Studyplan::STATUS_ACTIVE],

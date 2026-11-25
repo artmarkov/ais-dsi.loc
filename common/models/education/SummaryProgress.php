@@ -25,6 +25,7 @@ class SummaryProgress
     protected $studyplanSubject;
     protected $studyplanSubjectAttr;
     protected $finish_flag;
+    protected $expelled_flag;
     protected $speciality_flag;
 
     public function __construct($model_date)
@@ -34,6 +35,7 @@ class SummaryProgress
         $this->education_cat_id = $model_date->education_cat_id;
         $this->programm_id = $model_date->programm_id;
         $this->finish_flag = $model_date->finish_flag;
+        $this->expelled_flag = $model_date->expelled_flag;
         $this->speciality_flag = $model_date->speciality_flag ?: false;
         $this->subject_type_id = $model_date->subject_type_id;
         $this->subject_form_id = $model_date->subject_form_id;
@@ -84,17 +86,28 @@ class SummaryProgress
             }
         } else {
             $models = (new \yii\db\Query())->from('studyplan_view')
-                ->where(['OR',
+
+                ->where(['=', 'plan_year', $this->plan_year]);
+
+            if ($this->programm_id) {
+                $models = $models->andWhere(['programm_id' => $this->programm_id]);
+            }
+            if ($this->expelled_flag) {
+                $models = $models->andWhere(['OR',
+                    ['status' => Studyplan::STATUS_ACTIVE],
+                    ['AND',
+                        ['status' => Studyplan::STATUS_INACTIVE],
+                        ['status_reason' => [1, 2, 4, 5]]
+                    ]
+                ]);
+            } else {
+                $models = $models->andWhere(['OR',
                     ['status' => Studyplan::STATUS_ACTIVE],
                     ['AND',
                         ['status' => Studyplan::STATUS_INACTIVE],
                         ['status_reason' => [1, 2, 4]]
                     ]
-                ])
-                ->andWhere(['=', 'plan_year', $this->plan_year]);
-
-            if ($this->programm_id) {
-                $models = $models->andWhere(['programm_id' => $this->programm_id]);
+                ]);
             }
             if ($this->subject_form_id) {
                 $models = $models->andWhere(['subject_form_id' => $this->subject_form_id]);

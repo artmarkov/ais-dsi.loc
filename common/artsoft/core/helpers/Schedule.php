@@ -41,6 +41,12 @@ class Schedule
             case '2.25':
                 $astr_hour = 6000;
                 break;
+//            case '2.3':
+//                $astr_hour = 6300;
+//                break;
+//            case '2.45':
+//                $astr_hour = 6600;
+//                break;
             case '2.5':
                 $astr_hour = 6900;
                 break;
@@ -107,6 +113,12 @@ class Schedule
                 break;
             case in_array($astr_hour, range(2*2700-$rate, 2*2700+$rate)):
                 $academ_hour = 2;
+//                break;
+//            case 6300:
+//                $academ_hour = 2.3;
+//                break;
+//            case 6600:
+//                $academ_hour = 2.45;
                 break;
             case in_array($astr_hour, range(2.25*2700-$rate, 2.25*2700+$rate)):
                 $academ_hour = 2.25;

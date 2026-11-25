@@ -278,8 +278,6 @@ class LessonItems extends \artsoft\db\ActiveRecord
 
     public function checkLessonDate($attribute, $params)
     {
-        $test = LessonTest::findOne($this->lesson_test_id);
-        if ($test->test_category == 1) {
             $checkLesson = SubjectScheduleView::find()->where(
                 ['AND',
                     ['=', 'subject_sect_studyplan_id', $this->subject_sect_studyplan_id],
@@ -290,7 +288,6 @@ class LessonItems extends \artsoft\db\ActiveRecord
             if ($checkLesson->exists() !== true) {
                 $this->addError($attribute, 'Дата занятия не соответствует расписанию!');
             }
-        }
     }
 
     /**
@@ -352,8 +349,10 @@ class LessonItems extends \artsoft\db\ActiveRecord
         $modelsItems = [];
         $i = 0;
         if ($this->subject_sect_studyplan_id != 0) {
-            $studyplanSubjectList = LessonProgressView::find()->select('studyplan_subject_id')
-                ->andWhere(['=', 'subject_sect_studyplan_id', $this->subject_sect_studyplan_id])
+            $studyplanSubjectList = (new Query())->from('studyplan_subject_teachers_view')
+                ->select('studyplan_subject_id')
+                ->distinct()
+                ->where(['=', 'subject_sect_studyplan_id', $this->subject_sect_studyplan_id])
                 ->andWhere(['OR',
                     ['status' => Studyplan::STATUS_ACTIVE],
                     ['AND',
@@ -410,7 +409,8 @@ class LessonItems extends \artsoft\db\ActiveRecord
                     $modelsItems[$i] = $modelItems;
                     $i++;
             }
-            $models2 = LessonProgressView::find()->select('studyplan_subject_id')
+            $models2 = (new Query())->from('studyplan_subject_teachers_view')
+                ->select('studyplan_subject_id')
                 ->where(['=', 'subject_sect_studyplan_id', $this->subject_sect_studyplan_id])
                 ->andWhere(['not in', 'studyplan_subject_id', $studyplanSubjectsPass])
                 // ->andWhere(['status' => Studyplan::STATUS_ACTIVE])
@@ -509,7 +509,6 @@ class LessonItems extends \artsoft\db\ActiveRecord
             ->where(['teachers_id' => $teachers_id])
             ->andWhere(['studyplan_subject_id' => $studyplanSubjectIds])
             ->andWhere(['=', 'subject_sect_studyplan_id', 0])
-            ->andWhere(['=', 'direction_id', 1000])
             ->all();
 //        $modelsSubjectSchedule = LessonItemsProgressView::find()->where(
 //            ['AND',

@@ -371,7 +371,7 @@ class DefaultController extends MainController
     {
         return [
             ['label' => 'Карточка ученика', 'url' => ['/studyplan/default/students-view', 'id' => $id]],
-            ['label' => 'Карточка пплана учащегося', 'url' => ['/studyplan/default/view', 'id' => $id]],
+            ['label' => 'Карточка плана учащегося', 'url' => ['/studyplan/default/view', 'id' => $id]],
             ['label' => 'Нагрузка', 'url' => ['/studyplan/default/load-items', 'id' => $id]],
             ['label' => 'Элементы расписания', 'url' => ['/studyplan/default/schedule-items', 'id' => $id]],
             ['label' => 'Расписание занятий', 'url' => ['/studyplan/default/schedule', 'id' => $id]],

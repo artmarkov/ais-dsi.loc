@@ -51,7 +51,9 @@ class StudyplanSubjectHist extends StudyplanSubject
 //        $date_in = $timestamp[0];
         $date_out = $timestamp[1];
 
-        $query = \Yii::$app->getDb()->createCommand('
+        return Yii::$app->cache->getOrSet('studyplan_subject_pass', function ($date_out) {
+            try {
+                return \Yii::$app->getDb()->createCommand('
             select id
             from studyplan_subject_hist h
             where updated_at <= :date_out
@@ -59,11 +61,15 @@ class StudyplanSubjectHist extends StudyplanSubject
             and version = (select MAX(version) from studyplan_subject_hist where id = h.id and updated_at <= :date_out)
             and op != \'D\'
             ',
-            [
-                'date_out' => $date_out,
-            ])
-            ->queryColumn();
-        return $query;
+                    [
+                        'date_out' => $date_out,
+                    ])
+                    ->queryColumn();
+            } catch (\yii\db\Exception $e) {
+                return [];
+            }
+        }, 3600);
+
     }
 
     public static function getScheduleItemsPass($timestamp = false)
