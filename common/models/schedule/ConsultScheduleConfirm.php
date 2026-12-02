@@ -128,6 +128,12 @@ class ConsultScheduleConfirm extends \artsoft\db\ActiveRecord
         );
     }
 
+    public static function getDocStatusValue($val)
+    {
+        $ar = self::getDocStatusList();
+        return isset($ar[$val]) ? $ar[$val] : $val;
+    }
+
     /**
      * @return |null
      */
@@ -196,9 +202,11 @@ class ConsultScheduleConfirm extends \artsoft\db\ActiveRecord
         Yii::$app->mailbox->send($receiverId, 'send_approve', $this, $this->sign_message);
     }
 
-    public function afterFind()
+    /*public function beforeSave($insert) // не работает
     {
-        $this->sign_message = '';
-        parent::afterFind();
-    }
+        if(!$this->admin_flag) {
+            $this->sign_message = '';
+        }
+        parent::beforeSave($insert);
+    }*/
 }

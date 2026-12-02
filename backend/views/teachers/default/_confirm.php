@@ -24,6 +24,7 @@ $form = ActiveForm::begin([
         <div class="panel panel-default">
             <div class="panel-heading">
                 Статус подписи
+                <span class="pull-right" style="margin:-7px;"> <?= \artsoft\helpers\ButtonHelper::historyButton(['teachers/default/schedule-items', 'id' => $model->id, 'mode' => 'history']); ?></span>
             </div>
             <div class="panel-body">
                 <?php if (\artsoft\Art::isFrontend() && $readonly): ?>

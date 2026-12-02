@@ -132,6 +132,12 @@ class SubjectScheduleConfirm extends \artsoft\db\ActiveRecord
         );
     }
 
+    public static function getDocStatusValue($val)
+    {
+        $ar = self::getDocStatusList();
+        return isset($ar[$val]) ? $ar[$val] : $val;
+    }
+
     public static function getDocStatusListOptions()
     {
         return array(
@@ -209,9 +215,12 @@ class SubjectScheduleConfirm extends \artsoft\db\ActiveRecord
         $receiverId =  RefBook::find('teachers_users')->getValue($this->teachers_sign);
         Yii::$app->mailbox->send($receiverId, 'send_approve', $this, $this->sign_message);
     }
-    public function afterFind()
+/*
+    public function beforeSave($insert) // не работает
     {
-        $this->sign_message = '';
-        parent::afterFind();
-    }
+        if($this->admin_flag === false) {
+            $this->sign_message = '';
+        }
+        parent::beforeSave($insert);
+    }*/
 }
