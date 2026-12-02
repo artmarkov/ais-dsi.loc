@@ -18,11 +18,30 @@ use yii\helpers\Console;
  * Description of ObjectController
  *
  * run console command:  php yii plan
+ * run console command:  php yii plan/afisha
  *
  * @author markov-av
  */
 class PlanController extends Controller
 {
+    public function actionAfisha()
+    {
+        $models = Schoolplan::find()->all();
+        $count = count($models);
+        foreach ($models as $item => $model) {
+            if ($model->getFilesCount() > 0) {
+                $model->afisha_available_flag = true;
+                if ($model->save(false)) {
+                    $this->stdout('Обработано: ' . $item. '/' . $count . ' - ' . $model->id, Console::FG_GREEN);
+                    $this->stdout("\n");
+                } else {
+                    $this->stdout('Ошибка: ' . $item. '/' . $count . ' - ' . $model->id, Console::FG_PURPLE);
+                    $this->stdout("\n");
+                }
+            }
+        }
+    }
+
     public function actionIndex()
     {
         $this->stdout("\n");
