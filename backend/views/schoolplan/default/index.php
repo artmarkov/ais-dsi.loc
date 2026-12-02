@@ -20,8 +20,8 @@ use artsoft\grid\GridPageSize;
 $this->title = Yii::t('art/guide', 'School Plans');
 $this->params['breadcrumbs'][] = $this->title;
 $executorsBonus = Schoolplan::getEfficiencyForExecutors($dataProvider->models);
-$teachers_list = RefBook::find('teachers_fio',1)->getList();
-$department_list =  \yii\helpers\ArrayHelper::map(Department::find()->select('id, name')->asArray()->all(), 'id', 'name');
+$teachers_list = RefBook::find('teachers_fio', 1)->getList();
+$department_list = \yii\helpers\ArrayHelper::map(Department::find()->select('id, name')->asArray()->all(), 'id', 'name');
 $signer_list = \yii\helpers\ArrayHelper::map((new Query())->from('users_view')
     ->select('id , user_name as name')
     ->where(['=', 'status', User::STATUS_ACTIVE])
@@ -76,7 +76,7 @@ $author_id = Schoolplan::getAuthorId();
 //                            'actions' => [Url::to(['bulk-delete']) => Yii::t('art', 'Delete')] //Configure here you bulk actions
 //                        ],
                         'rowOptions' => function (Schoolplan $model) use ($author_id) {
-                            if ( $author_id == $model->author_id) {
+                            if ($author_id == $model->author_id) {
                                 return ['class' => 'warning'];
                             }
                             return [];
@@ -99,23 +99,23 @@ $author_id = Schoolplan::getAuthorId();
                                     }
                                 },
                             ],
-                        // столбцы только на экпорт
+                            // столбцы только на экпорт
                             [
                                 'value' => function (Schoolplan $model) {
                                     return Yii::$app->formatter->asDate($model->datetime_in);
                                 },
                                 'format' => 'raw',
                                 'hidden' => true,
-                                'hiddenFromExport'=> false,
+                                'hiddenFromExport' => false,
                                 'label' => 'Дата начала мероприятия'
                             ],
                             [
                                 'value' => function (Schoolplan $model) {
-                                    return Yii::$app->formatter->asDatetime($model->datetime_in,'php:H:i');
+                                    return Yii::$app->formatter->asDatetime($model->datetime_in, 'php:H:i');
                                 },
                                 'format' => 'raw',
                                 'hidden' => true,
-                                'hiddenFromExport'=> false,
+                                'hiddenFromExport' => false,
                                 'label' => 'Время начала мероприятия'
                             ],
                             [
@@ -124,16 +124,16 @@ $author_id = Schoolplan::getAuthorId();
                                 },
                                 'format' => 'raw',
                                 'hidden' => true,
-                                'hiddenFromExport'=> false,
+                                'hiddenFromExport' => false,
                                 'label' => 'Дата окончания мероприятия'
                             ],
                             [
                                 'value' => function (Schoolplan $model) {
-                                    return Yii::$app->formatter->asDatetime($model->datetime_out,'php:H:i');
+                                    return Yii::$app->formatter->asDatetime($model->datetime_out, 'php:H:i');
                                 },
                                 'format' => 'raw',
                                 'hidden' => true,
-                                'hiddenFromExport'=> false,
+                                'hiddenFromExport' => false,
                                 'label' => 'Время окончания мероприятия'
                             ],
                             // end столбцы только на экпорт
@@ -144,7 +144,7 @@ $author_id = Schoolplan::getAuthorId();
                                 },
                                 'options' => ['style' => 'width:150px'],
                                 'format' => 'raw',
-                                'hiddenFromExport'=> true,
+                                'hiddenFromExport' => true,
                                 'label' => 'Дата мероприятия'
                             ],
                             [
@@ -193,7 +193,7 @@ $author_id = Schoolplan::getAuthorId();
                                         if (!$id) {
                                             continue;
                                         }
-                                    $teachers_fio = $teachers_list[$id] ?? $id;
+                                        $teachers_fio = $teachers_list[$id] ?? $id;
                                         $v[] = $teachers_fio . (\artsoft\Art::isBackend() ? (isset($executorsBonus[$model->id][$id]) ? $executorsBonus[$model->id][$id] : null) : null);
                                     }
                                     return implode(',<br/> ', $v);
@@ -250,7 +250,7 @@ $author_id = Schoolplan::getAuthorId();
                             ],
                             [
                                 'attribute' => 'signer_id',
-                                'value' => function (Schoolplan $model) use($signer_list) {
+                                'value' => function (Schoolplan $model) use ($signer_list) {
                                     return $signer_list[$model->signer_id] ?? '';
                                 },
                                 'options' => ['style' => 'width:150px'],
@@ -263,7 +263,7 @@ $author_id = Schoolplan::getAuthorId();
                                     return mb_strlen($model->result, 'UTF-8') > 200 ? mb_substr($model->result, 0, 200, 'UTF-8') . '...' : $model->result;
                                 },
                                 'hidden' => false,
-                                'hiddenFromExport'=> true,
+                                'hiddenFromExport' => true,
                                 'format' => 'raw',
                                 'label' => 'Итоги'
                             ],
@@ -273,7 +273,7 @@ $author_id = Schoolplan::getAuthorId();
                                     return $model->result;
                                 },
                                 'hidden' => true,
-                                'hiddenFromExport'=> false,
+                                'hiddenFromExport' => false,
                                 'format' => 'raw',
                             ],
                             [
@@ -335,11 +335,14 @@ $author_id = Schoolplan::getAuthorId();
                                 'format' => 'raw',
                             ],
                             [
-                                'label' => 'Файл',
+                                'attribute' => 'afisha_available_flag',
+                                'label' => 'Афиша',
+                                'filter' => [true => 'Да', false => 'Нет'],
                                 'visible' => \artsoft\Art::isBackend(),
                                 'value' => function (Schoolplan $model) {
-                                    return $model->getFilesCount() ? Html::a('<i class="fa fa-thumbs-up text-success" style="font-size: 1.5em;"></i> ' . $model->getFilesCount(),
-                                        ['/schoolplan/default/view', 'id' => $model->id, '#' => 'file'],
+                                    $count = $model->getFilesCount();
+                                    return $model->afisha_available_flag ? Html::a('<i class="fa fa-thumbs-up ' . ($count > 0 ? 'text-success' : 'text-warning') . '" style="font-size: 1.5em;"></i> ' . $count,
+                                        ['/schoolplan/default/view', 'id' => $model->id],
                                         [
                                             'data-pjax' => '0',
                                         ]) :

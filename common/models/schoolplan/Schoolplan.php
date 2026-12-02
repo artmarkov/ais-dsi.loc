@@ -70,6 +70,7 @@ use yii\web\NotFoundHttpException;
  *
  * @property int $period_over Период подготовки перед мероприятием мин.
  * @property int $period_over_flag
+ * @property int $afisha_available_flag
  * @property int $executor_over_id Ответственный за подготовку
  * @property string $title_over Примечание
  *
@@ -243,7 +244,7 @@ class Schoolplan extends \artsoft\db\ActiveRecord
             [['bars_flag', 'ideolog_flag'], 'boolean'],
             [['title_over', 'admin_message'], 'string'],
             ['period_over', 'integer'],
-            [['period_over_flag', 'admin_flag'], 'boolean'],
+            [['period_over_flag', 'admin_flag', 'afisha_available_flag'], 'boolean'],
             ['executor_over_id', 'safe'],
             [['period_over', 'title_over', 'executor_over_id'], 'required', 'when' => function ($model) {
                 return $model->period_over_flag;
@@ -505,6 +506,7 @@ class Schoolplan extends \artsoft\db\ActiveRecord
             'title_over' => 'Комментарий',
             'period_over' => 'Время подготовки к мероприятию',
             'period_over_flag' => 'Добавить подготовку к мероприятию',
+            'afisha_available_flag' => 'Требуется афиша и программа к мероприятию',
             'executor_over_id' => 'Ответственный за подготовку',
             'admin_message' => 'Сообщение админа',
             'formPlaces' => 'Вид мероприятия',

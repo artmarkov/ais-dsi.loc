@@ -22,50 +22,50 @@ $subject_vid_name_list = RefBook::find('subject_vid_name', $model->isNewRecord ?
 ?>
     <div class="schoolplan-plan-form">
 
-<?php
-$form = ActiveForm::begin([
-    'id' => 'schoolplan-plan-form',
-    'validateOnBlur' => false,
-    'options' => ['enctype' => 'multipart/form-data'],
-])
-?>
-    <div class="panel">
-        <div class="panel-heading">
-            Карточка мероприятия
-            <?php if (!$model->isNewRecord): ?>
-                <span class="pull-right"> <?= \artsoft\helpers\ButtonHelper::historyButton(); ?></span>
-            <?php endif; ?>
-        </div>
-        <div class="panel-body">
-            <?= \yii\bootstrap\Alert::widget([
-                'body' => '<i class="fa fa-info"></i> <b>Внимание!</b> При планировании проведения мероприятий в большом зале учитывать следующее:</br> 1. Концерты (отчетные) проводить через  1 день;</br> 2. Концерты нельзя проводить одновременно в малом и большом залах;</br> 3. При планировании концерта нельзя планировать зал в этот же день для проведения репетиций, не связанных с концертами;',
-                'options' => ['class' => 'alert-info'],
-            ]);
-            ?>
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="panel panel-info">
-                        <div class="panel-heading">
-                            Дата и время мероприятия
-                        </div>
-                        <div class="panel-body">
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <?= $form->field($model, 'date_in')->widget(\kartik\date\DatePicker::className(), ['pluginOptions' => [
-                                        'orientation' => 'bottom',
-                                    ]])->widget(\yii\widgets\MaskedInput::className(), ['mask' => Yii::$app->settings->get('reading.date_mask')])->textInput(['autocomplete' => 'off', 'disabled' => $readonly])->hint('Выберите запланированную дату.'); ?>
+        <?php
+        $form = ActiveForm::begin([
+            'id' => 'schoolplan-plan-form',
+            'validateOnBlur' => false,
+            'options' => ['enctype' => 'multipart/form-data'],
+        ])
+        ?>
+        <div class="panel">
+            <div class="panel-heading">
+                Карточка мероприятия
+                <?php if (!$model->isNewRecord): ?>
+                    <span class="pull-right"> <?= \artsoft\helpers\ButtonHelper::historyButton(); ?></span>
+                <?php endif; ?>
+            </div>
+            <div class="panel-body">
+                <?= \yii\bootstrap\Alert::widget([
+                    'body' => '<i class="fa fa-info"></i> <b>Внимание!</b> При планировании проведения мероприятий в большом зале учитывать следующее:</br> 1. Концерты (отчетные) проводить через  1 день;</br> 2. Концерты нельзя проводить одновременно в малом и большом залах;</br> 3. При планировании концерта нельзя планировать зал в этот же день для проведения репетиций, не связанных с концертами;',
+                    'options' => ['class' => 'alert-info'],
+                ]);
+                ?>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="panel panel-info">
+                            <div class="panel-heading">
+                                Дата и время мероприятия
+                            </div>
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <?= $form->field($model, 'date_in')->widget(\kartik\date\DatePicker::className(), ['pluginOptions' => [
+                                            'orientation' => 'bottom',
+                                        ]])->widget(\yii\widgets\MaskedInput::className(), ['mask' => Yii::$app->settings->get('reading.date_mask')])->textInput(['autocomplete' => 'off', 'disabled' => $readonly])->hint('Выберите запланированную дату.'); ?>
 
-                                    <?= $form->field($model, 'time_in')->widget(\yii\widgets\MaskedInput::className(), ['mask' => Yii::$app->settings->get('reading.time_mask')])->textInput(['autocomplete' => 'off', 'disabled' => $readonly])->hint('Укажите время проведения мероприятия. Если на момент введения Вы не обладаете информацией о точном времени проведения мероприятия, указывается приблизительное время.'); ?>
+                                        <?= $form->field($model, 'time_in')->widget(\yii\widgets\MaskedInput::className(), ['mask' => Yii::$app->settings->get('reading.time_mask')])->textInput(['autocomplete' => 'off', 'disabled' => $readonly])->hint('Укажите время проведения мероприятия. Если на момент введения Вы не обладаете информацией о точном времени проведения мероприятия, указывается приблизительное время.'); ?>
 
-                                    <?= $form->field($model, 'date_out')->widget(\kartik\date\DatePicker::className(), ['pluginOptions' => [
-                                        'orientation' => 'bottom',
-                                    ]])->widget(\yii\widgets\MaskedInput::className(), ['mask' => Yii::$app->settings->get('reading.date_mask')])->textInput(['autocomplete' => 'off', 'disabled' => $readonly]); ?>
+                                        <?= $form->field($model, 'date_out')->widget(\kartik\date\DatePicker::className(), ['pluginOptions' => [
+                                            'orientation' => 'bottom',
+                                        ]])->widget(\yii\widgets\MaskedInput::className(), ['mask' => Yii::$app->settings->get('reading.date_mask')])->textInput(['autocomplete' => 'off', 'disabled' => $readonly]); ?>
 
-                                    <?= $form->field($model, 'time_out')->widget(\yii\widgets\MaskedInput::className(), ['mask' => Yii::$app->settings->get('reading.time_mask')])->textInput(['autocomplete' => 'off', 'disabled' => $readonly]); ?>
+                                        <?= $form->field($model, 'time_out')->widget(\yii\widgets\MaskedInput::className(), ['mask' => Yii::$app->settings->get('reading.time_mask')])->textInput(['autocomplete' => 'off', 'disabled' => $readonly]); ?>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
                         <div class="panel panel-info">
                             <div class="panel-heading">
                                 Основные сведения
@@ -271,7 +271,8 @@ $form = ActiveForm::begin([
                                         Загруженные материалы(афиша, программа)
                                     </div>
                                     <div class="panel-body">
-                                        <div class="row" id="file">
+                                        <?= $form->field($model, 'afisha_available_flag')->checkbox(['disabled' => $readonly])->hint('Если к мероприятию требуется афиша и программа, поставте галочку. Мероприятие должно быть согласовано минимум за две недели до разработки афиши и программы.') ?>
+                                        <div id="afishaFlag" class="row">
                                             <div class="col-sm-12">
                                                 <?= \yii\bootstrap\Alert::widget([
                                                     'body' => '<i class="fa fa-info"></i> Максимальный размер файла: 5 Mb',
@@ -297,11 +298,11 @@ $form = ActiveForm::begin([
                                     <div class="panel-body">
                                         <?= $form->field($model, 'protocolFlag')->checkbox(['disabled' => $readonly])->label('Раскрыть блок настройки аттестационной комиссии') ?>
                                         <div class="col-sm-12" id="protocol">
-                                        <?php echo \yii\bootstrap\Alert::widget([
-                                            'body' => '<i class="fa fa-info-circle"></i> Оценки в протоколе могут выставлять только Члены комиссии.',
-                                            'options' => ['class' => 'alert-info'],
-                                        ]);
-                                        ?>
+                                            <?php echo \yii\bootstrap\Alert::widget([
+                                                'body' => '<i class="fa fa-info-circle"></i> Оценки в протоколе могут выставлять только Члены комиссии.',
+                                                'options' => ['class' => 'alert-info'],
+                                            ]);
+                                            ?>
                                             <div class="row">
                                                 <div class="col-sm-12">
                                                     <?php $model->protocolLeaderFlag = $model->protocol_leader_name != null ? true : false; ?>
@@ -360,7 +361,7 @@ $form = ActiveForm::begin([
                                                     ]);
                                                     ?>
                                                     <?= $form->field($model, 'protocol_members_list')->widget(\kartik\select2\Select2::class, [
-    //                                                    'data' => \common\models\teachers\Teachers::getUserTeachersForDepartment($model->department_list),
+                                                        //                                                    'data' => \common\models\teachers\Teachers::getUserTeachersForDepartment($model->department_list),
                                                         'data' => artsoft\models\User::getUsersListByCategory(['teachers', 'employees']),
                                                         'showToggleAll' => false,
                                                         'options' => [
@@ -569,6 +570,11 @@ let field =  $('.field-schoolplan-partic_price');
     $('input[type=checkbox][name="Schoolplan[period_over_flag]"]').prop('checked') ? $('#activitiesOver').show() : $('#activitiesOver').hide();
     $('input[type=checkbox][name="Schoolplan[period_over_flag]"]').click(function() {
        $(this).prop('checked') ? $('#activitiesOver').show() : $('#activitiesOver').hide();
+     });
+     // Показ модуля Афиша
+    $('input[type=checkbox][name="Schoolplan[afisha_available_flag]"]').prop('checked') ? $('#afishaFlag').show() : $('#afishaFlag').hide();
+    $('input[type=checkbox][name="Schoolplan[afisha_available_flag]"]').click(function() {
+       $(this).prop('checked') ? $('#afishaFlag').show() : $('#afishaFlag').hide();
      });
      // Показ модуля админа
     $('input[type=checkbox][name="Schoolplan[admin_flag]"]').prop('checked') ? $('#send_admin_message').show() : $('#send_admin_message').hide();
