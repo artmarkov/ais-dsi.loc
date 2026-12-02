@@ -72,7 +72,7 @@ class LessonItems extends \artsoft\db\ActiveRecord
         ];
     }
 
-    public function beforeValidate()
+    public function beforeSave($insert)
     {
         if ($this->isNewRecord) {
             $model = SubjectScheduleView::find()->where(
@@ -94,8 +94,9 @@ class LessonItems extends \artsoft\db\ActiveRecord
                     $this->teachers_id = $model->teachers_id;
                 }
             }
+//            echo '<pre>' . print_r($this, true) . '</pre>'; die();
         }
-        return parent::beforeValidate();
+        return parent::beforeSave($insert);
     }
 
     /**
