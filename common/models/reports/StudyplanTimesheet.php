@@ -154,7 +154,7 @@ class StudyplanTimesheet
                 $doc_year = date('Y', $doc_date);
 
                 if ($this->mon == $doc_mon && $this->year == $doc_year && $day < $doc_day) {
-                    $data['time'][$day] = 'Х';
+                    $data['time'][$day] = 'Нн';
                     $count_X++;
                 }
             }
