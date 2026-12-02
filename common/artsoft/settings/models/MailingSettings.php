@@ -17,6 +17,8 @@ class MailingSettings extends BaseSettingsModel
     public $planfix_mailing;
     public $schoolplan_mailing;
 
+    public $afisha_mailing;
+
     /**
      * @inheritdoc
      */
@@ -25,7 +27,7 @@ class MailingSettings extends BaseSettingsModel
         return ArrayHelper::merge(parent::rules(),
             [
 //                [['mailing_birthday'], 'required'],
-                [['mailing_birthday', 'mailing_birthday_period'], 'string'],
+                [['mailing_birthday', 'mailing_birthday_period', 'afisha_mailing'], 'string'],
                 [['schoolplan_perform_doc', 'confirm_progress_perform_doc'], 'boolean'],
                 [['planfix_mailing', 'schoolplan_mailing'], 'boolean'],
             ]);
@@ -42,6 +44,8 @@ class MailingSettings extends BaseSettingsModel
 
             'planfix_mailing' => 'Включить уведомления в модуле "Планировщик задач"',
             'schoolplan_mailing' => 'Включить уведомления в модуле "Планировщик мероприятия"',
+
+            'afisha_mailing' => 'Афиши и программы к мероприятию',
         ];
     }
 

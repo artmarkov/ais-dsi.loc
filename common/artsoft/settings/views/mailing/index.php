@@ -47,6 +47,20 @@ SettingsAsset::register($this);
             </div>
             <div class="panel panel-default">
                 <div class="panel-heading">
+                    Уведомления о необходимости афиши и программы к мероприятию
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-12">
+
+                            <?= $form->field($model, 'afisha_mailing')->textInput(['maxlength' => true])->hint('Введите E-mail через запятую.') ?>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel panel-default">
+                <div class="panel-heading">
                     Согласования и уведомления
                 </div>
                 <div class="panel-body">
