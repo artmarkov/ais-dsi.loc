@@ -2,10 +2,8 @@
 
 use artsoft\models\User;
 use artsoft\widgets\ActiveForm;
-use common\models\question\QuestionAttribute;
 use artsoft\helpers\Html;
 use kartik\select2\Select2;
-use wbraganca\dynamicform\DynamicFormWidget;
 
 /* @var $this yii\web\View */
 /* @var $model common\models\question\QuestionAttribute */

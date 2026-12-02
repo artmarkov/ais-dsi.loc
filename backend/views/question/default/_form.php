@@ -3,11 +3,8 @@
 use artsoft\models\User;
 use artsoft\widgets\ActiveForm;
 use common\models\question\Question;
-use artsoft\helpers\Html;
-use common\models\question\QuestionOptions;
 use kartik\date\DatePicker;
 use kartik\select2\Select2;
-use wbraganca\dynamicform\DynamicFormWidget;
 
 /* @var $this yii\web\View */
 /* @var $model common\models\question\Question */

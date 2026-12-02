@@ -4,7 +4,7 @@ use artsoft\widgets\ActiveForm;
 use common\models\education\EducationProgramm;
 use common\models\education\EducationCat;
 use artsoft\helpers\RefBook;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 use artsoft\helpers\Html;
 
 /* @var $this yii\web\View */

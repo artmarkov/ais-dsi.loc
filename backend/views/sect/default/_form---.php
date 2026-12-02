@@ -5,7 +5,7 @@ use artsoft\helpers\Html;
 use common\models\own\Department;
 use kartik\date\DatePicker;
 use kartik\sortinput\SortableInput;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 
 /* @var $this yii\web\View */
 /* @var $model common\models\subjectsect\SubjectSect */

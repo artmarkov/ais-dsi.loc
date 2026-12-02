@@ -1,11 +1,6 @@
 <?php
-
 use artsoft\widgets\ActiveForm;
-use common\models\question\QuestionAttribute;
 use artsoft\helpers\Html;
-use kartik\date\DatePicker;
-use wbraganca\dynamicform\DynamicFormWidget;
-use yii\widgets\MaskedInput;
 
 /* @var $this yii\web\View */
 /* @var $model common\models\concourse\ConcourseAnswers */

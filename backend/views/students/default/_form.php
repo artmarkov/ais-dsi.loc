@@ -5,9 +5,8 @@ use artsoft\models\User;
 use artsoft\widgets\ActiveForm;
 use artsoft\helpers\Html;
 use kartik\date\DatePicker;
-use lo\widgets\modal\ModalAjax;
 use yii\widgets\MaskedInput;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 
 /* @var $this yii\web\View */
 /* @var $model common\models\students\Student */

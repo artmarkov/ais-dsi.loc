@@ -17,9 +17,11 @@ use common\models\education\StudyplanSubjectTeachersView;
 use common\models\efficiency\search\TeachersEfficiencySearch;
 use common\models\efficiency\TeachersEfficiency;
 use common\models\guidejob\Bonus;
+use common\models\history\ConsultScheduleConfirmHistory;
 use common\models\history\ConsultScheduleHistory;
 use common\models\history\EfficiencyHistory;
 use common\models\history\LessonItemsHistory;
+use common\models\history\SubjectScheduleConfirmHistory;
 use common\models\history\SubjectScheduleHistory;
 use common\models\history\TeachersLoadHistory;
 use common\models\history\TeachersPlanHistory;
@@ -763,6 +765,16 @@ class DefaultController extends MainController
                 'teachersLoadModel' => $teachersLoadModel,
             ]);
 
+        } elseif ('history' == $mode) {
+            $this->view->params['breadcrumbs'][] = ['label' => Yii::t('art/guide', 'Schedule Items'), 'url' => ['teachers/default/schedule-items', 'id' => $id]];
+            $model_date = $this->modelDate;
+            if (!isset($model_date)) {
+                throw new NotFoundHttpException("The model_date was not found.");
+            }
+            $model_confirm = SubjectScheduleConfirm::find()->where(['=', 'teachers_id', $id])->andWhere(['=', 'plan_year', $model_date->plan_year])->one() ?? new SubjectScheduleConfirm();
+
+            $data = new SubjectScheduleConfirmHistory($model_confirm->id);
+            return $this->renderIsAjax('@backend/views/history/index.php', compact(['model', 'data']));
         } else {
             $model_date = $this->modelDate;
             if (!isset($model_date)) {
@@ -946,6 +958,16 @@ class DefaultController extends MainController
                 'teachersLoadModel' => $teachersLoadModel,
             ]);
 
+        } elseif ('history' == $mode) {
+            $this->view->params['breadcrumbs'][] = ['label' => Yii::t('art/guide', 'Consult Schedule'), 'url' => ['teachers/default/consult-items', 'id' => $modelTeachers->id]];
+            $model_date = $this->modelDate;
+            if (!isset($model_date)) {
+                throw new NotFoundHttpException("The model_date was not found.");
+            }
+            $model_confirm = ConsultScheduleConfirm::find()->where(['=', 'teachers_id', $id])->andWhere(['=', 'plan_year', $model_date->plan_year])->one() ?? new SubjectScheduleConfirm();
+
+            $data = new ConsultScheduleConfirmHistory($model_confirm->id);
+            return $this->renderIsAjax('@backend/views/history/index.php', ['model' => $modelTeachers, 'data' => $data]);
         } else {
             $model_date = $this->modelDate;
             if (!isset($model_date)) {

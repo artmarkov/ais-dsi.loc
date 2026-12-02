@@ -3,7 +3,7 @@
 use artsoft\widgets\ActiveForm;
 use common\models\question\QuestionAttribute;
 use artsoft\helpers\Html;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 
 /* @var $this yii\web\View */
 /* @var $model common\models\question\QuestionAttribute */

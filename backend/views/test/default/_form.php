@@ -2,7 +2,7 @@
 
 use artsoft\helpers\Html;
 use artsoft\widgets\ActiveForm;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 
 $js = '
 jQuery(".dynamicform_wrapper").on("afterInsert", function(e, item) {

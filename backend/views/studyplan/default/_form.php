@@ -8,7 +8,7 @@ use artsoft\helpers\Html;
 use kartik\date\DatePicker;
 use yii\helpers\Url;
 use kartik\depdrop\DepDrop;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 use yii\widgets\MaskedInput;
 
 /* @var $this yii\web\View */
@@ -587,4 +587,5 @@ document.getElementById("studyplan-status").onchange = function () {
 JS;
 
 $this->registerJs($js, \yii\web\View::POS_LOAD);
+
 ?>

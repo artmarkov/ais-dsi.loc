@@ -1,11 +1,9 @@
 <?php
 
 use artsoft\widgets\ActiveForm;
-use common\models\teachers\Teachers;
 use artsoft\helpers\Html;
 use kartik\date\DatePicker;
-use yii\widgets\MaskedInput;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 use common\models\user\UserCommon;
 use common\models\own\Department;
 use artsoft\helpers\RefBook;

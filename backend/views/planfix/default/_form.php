@@ -4,7 +4,7 @@ use artsoft\widgets\ActiveForm;
 use common\models\planfix\Planfix;
 use artsoft\helpers\Html;
 use artsoft\models\User;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 
 /* @var $this yii\web\View */
 /* @var $model common\models\planfix\Planfix */

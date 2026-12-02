@@ -6,7 +6,7 @@ use artsoft\models\User;
 use artsoft\widgets\ActiveForm;
 use kartik\date\DatePicker;
 use yii\widgets\MaskedInput;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 
 /* @var $this yii\web\View */
 /* @var $model common\models\parents\Parents */

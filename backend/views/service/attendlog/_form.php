@@ -4,7 +4,7 @@ use artsoft\widgets\ActiveForm;
 use common\models\service\UsersAttendlog;
 use artsoft\helpers\Html;
 use artsoft\helpers\RefBook;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 use yii\helpers\Url;
 use common\widgets\ActivityWidget;
 

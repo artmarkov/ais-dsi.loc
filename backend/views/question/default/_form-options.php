@@ -1,7 +1,7 @@
 <?php
 
 use yii\helpers\Html;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 
 /* @var $modelsQuestionOptions */
 /* @var $model */

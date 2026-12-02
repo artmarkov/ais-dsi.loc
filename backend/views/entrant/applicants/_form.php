@@ -7,7 +7,7 @@ use common\models\entrant\Entrant;
 use artsoft\helpers\Html;
 use common\models\entrant\EntrantComm;
 use kartik\depdrop\DepDrop;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 use yii\helpers\Url;
 use common\models\students\Student;
 

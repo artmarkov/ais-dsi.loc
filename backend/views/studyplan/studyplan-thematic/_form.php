@@ -3,7 +3,7 @@
 use artsoft\widgets\ActiveForm;
 use artsoft\helpers\RefBook;
 use artsoft\helpers\Html;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 use common\models\teachers\Teachers;
 use artsoft\models\User;
 use common\models\studyplan\StudyplanThematic;

@@ -9,7 +9,7 @@ use common\models\user\UserCommon;
 use kartik\date\DatePicker;
 use artsoft\helpers\RefBook;
 use kartik\select2\Select2;
-use wbraganca\dynamicform\DynamicFormWidget;
+use Yii2\Extensions\DynamicForm\DynamicFormWidget;
 
 
 /* @var $this yii\web\View */
