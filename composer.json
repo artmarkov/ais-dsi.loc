@@ -52,7 +52,6 @@
     "trntv/yii2-aceeditor": "^2.0.0",
     "zhuravljov/yii2-queue-monitor": "~0.1",
     "artsoft/yii2-date-range-picker": "*",
-    "open20/yii2-dynamicform": "*",
     "kartik-v/yii2-tree-manager": "@dev",
     "box/spout": "^3.3",
     "tinybutstrong/opentbs": "^1.10",
@@ -71,25 +70,18 @@
     "dompdf/dompdf": "^2.0",
     "guzzlehttp/guzzle": "^7.9",
     "eseath/sypexgeo": "^2.3",
-    "nterms/yii2-mailqueue": "^0.0.16"
+    "nterms/yii2-mailqueue": "^0.0.16",
+    "yii2-extensions/dynamicform": "^2.0"
   },
   "require-dev": {
     "yiisoft/yii2-debug": "~2.1.0",
     "yiisoft/yii2-gii": "~2.1.0",
-    "yiisoft/yii2-faker": "~2.0.0",
-    "codeception/codeception": "^4.2",
-    "codeception/module-yii2": "^1.1",
-    "codeception/module-asserts": "^2.0",
-    "codeception/module-filesystem": "^2.0",
-    "softcreatr/jsonpath": "^0.9",
-    "codeception/verify": "^2.0",
-    "phpunit/phpunit": "^9.6",
-    "symfony/browser-kit": "^5.4"
+    "yiisoft/yii2-faker": "~2.0.0"
   },
   "config": {
     "process-timeout": 1800,
     "platform": {
-      "php": "8.1.31"
+      "php": "8.2.35"
     },
     "allow-plugins": {
       "yiisoft/yii2-composer": true
