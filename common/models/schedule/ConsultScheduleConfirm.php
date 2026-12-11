@@ -2,6 +2,7 @@
 
 namespace common\models\schedule;
 
+use artsoft\behaviors\MaskOnReadBehavior;
 use artsoft\helpers\ArtHelper;
 use artsoft\helpers\RefBook;
 use artsoft\models\User;
@@ -48,6 +49,11 @@ class ConsultScheduleConfirm extends \artsoft\db\ActiveRecord
         return [
             BlameableBehavior::class,
             TimestampBehavior::class,
+            [
+                'class' => MaskOnReadBehavior::class,
+                'attributes' => ['sign_message'],
+                'values' => ['sign_message' => ''],
+            ],
         ];
     }
 
@@ -202,11 +208,4 @@ class ConsultScheduleConfirm extends \artsoft\db\ActiveRecord
         Yii::$app->mailbox->send($receiverId, 'send_approve', $this, $this->sign_message);
     }
 
-    /*public function beforeSave($insert) // не работает
-    {
-        if(!$this->admin_flag) {
-            $this->sign_message = '';
-        }
-        parent::beforeSave($insert);
-    }*/
 }

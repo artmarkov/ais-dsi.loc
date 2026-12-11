@@ -64,9 +64,13 @@ class RefBook
         $this->query = $this->load();
     }
 
-    public function getList()
+    public function getList($ids = null)
     {
-        $this->list = ArrayHelper::map($this->query->orderBy($this->ref['sort_field'])->all(), $this->ref['key_field'], $this->ref['value_field'], $this->grouping ? $this->ref['group_field'] : null);
+        if($ids != null){
+            $this->query = $this->query->where([$this->ref['key_field'] => $ids]);
+        }
+        $this->query = $this->query->orderBy($this->ref['sort_field'])->all();
+        $this->list = ArrayHelper::map($this->query, $this->ref['key_field'], $this->ref['value_field'], $this->grouping ? $this->ref['group_field'] : null);
 
         return $this->list;
     }

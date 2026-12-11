@@ -2,6 +2,7 @@
 
 namespace common\models\education;
 
+use artsoft\behaviors\MaskOnReadBehavior;
 use artsoft\helpers\RefBook;
 use common\models\teachers\Teachers;
 use Yii;
@@ -47,6 +48,11 @@ class ProgressConfirmIndiv  extends \artsoft\db\ActiveRecord
         return [
             BlameableBehavior::class,
             TimestampBehavior::class,
+            [
+                'class' => MaskOnReadBehavior::class,
+                'attributes' => ['sign_message'],
+                'values' => ['sign_message' => ''],
+            ],
         ];
     }
 
@@ -155,11 +161,6 @@ class ProgressConfirmIndiv  extends \artsoft\db\ActiveRecord
         Yii::$app->mailbox->send($receiverId, 'send_approve', $this, $this->sign_message);
     }
 
-    public function afterFind()
-    {
-        $this->sign_message = '';
-        parent::afterFind();
-    }
 
     public function getSubject() {
         return (new \yii\db\Query())->select('subject')

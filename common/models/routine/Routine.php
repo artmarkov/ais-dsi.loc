@@ -221,7 +221,8 @@ class Routine extends ActiveRecord implements DataItem
      */
     public static function isDisorderUsers($timestamp)
     {
-        return self::find('users_id')
+        return self::find()
+            ->select('users_id')
             ->where(['AND',
                 ['<=', 'start_date', $timestamp],
                 ['>=', 'end_date', $timestamp - 86399],

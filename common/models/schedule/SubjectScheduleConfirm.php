@@ -2,6 +2,7 @@
 
 namespace common\models\schedule;
 
+use artsoft\behaviors\MaskOnReadBehavior;
 use artsoft\helpers\ArtHelper;
 use artsoft\helpers\RefBook;
 use artsoft\models\User;
@@ -49,6 +50,11 @@ class SubjectScheduleConfirm extends \artsoft\db\ActiveRecord
         return [
             BlameableBehavior::class,
             TimestampBehavior::class,
+            [
+                'class' => MaskOnReadBehavior::class,
+                'attributes' => ['sign_message'],
+                'values' => ['sign_message' => ''],
+            ],
         ];
     }
 
@@ -59,7 +65,7 @@ class SubjectScheduleConfirm extends \artsoft\db\ActiveRecord
     {
         return [
             [['teachers_id', 'teachers_sign', 'plan_year'], 'required'],
-            [['teachers_id', 'plan_year', 'confirm_status', 'teachers_sign', 'created_at', 'created_by', 'updated_at', 'updated_by', 'version'], 'integer'],
+            [['teachers_id', 'plan_year', 'confirm_status', 'teachers_sign', 'version'], 'integer'],
             [['admin_flag'], 'boolean'],
             [['sign_message'], 'string'],
             [['sign_message'], 'required', 'when' => function ($model) {
@@ -68,8 +74,8 @@ class SubjectScheduleConfirm extends \artsoft\db\ActiveRecord
                 'whenClient' => "function (attribute, value) {
                                 return $('input[id=\"subjectscheduleconfirm-admin_flag\"]').prop('checked');
                             }"],
-            [['teachers_id'], 'exist', 'skipOnError' => true, 'targetClass' => Teachers::className(), 'targetAttribute' => ['teachers_id' => 'id']],
-            [['teachers_sign'], 'exist', 'skipOnError' => true, 'targetClass' => Teachers::className(), 'targetAttribute' => ['teachers_sign' => 'id']],
+            [['teachers_id'], 'exist', 'skipOnError' => true, 'targetClass' => Teachers::class, 'targetAttribute' => ['teachers_id' => 'id']],
+            [['teachers_sign'], 'exist', 'skipOnError' => true, 'targetClass' => Teachers::class, 'targetAttribute' => ['teachers_sign' => 'id']],
         ];
     }
 
@@ -105,7 +111,7 @@ class SubjectScheduleConfirm extends \artsoft\db\ActiveRecord
      */
     public function getTeachers()
     {
-        return $this->hasOne(Teachers::className(), ['id' => 'teachers_id']);
+        return $this->hasOne(Teachers::class, ['id' => 'teachers_id']);
     }
 
     /**
@@ -115,7 +121,7 @@ class SubjectScheduleConfirm extends \artsoft\db\ActiveRecord
      */
     public function getTeachersSign()
     {
-        return $this->hasOne(Teachers::className(), ['id' => 'teachers_sign']);
+        return $this->hasOne(Teachers::class, ['id' => 'teachers_sign']);
     }
 
     /**
@@ -200,27 +206,20 @@ class SubjectScheduleConfirm extends \artsoft\db\ActiveRecord
 
     public function modifMessage()
     {
-        $receiverId =  RefBook::find('teachers_users')->getValue($this->teachers_id);
+        $receiverId = RefBook::find('teachers_users')->getValue($this->teachers_id);
         Yii::$app->mailbox->send($receiverId, 'modif', $this, $this->sign_message);
     }
 
     public function approveMessage()
     {
-        $receiverId =  RefBook::find('teachers_users')->getValue($this->teachers_id);
+        $receiverId = RefBook::find('teachers_users')->getValue($this->teachers_id);
         Yii::$app->mailbox->send($receiverId, 'approve', $this, $this->sign_message);
     }
 
     public function sendApproveMessage()
     {
-        $receiverId =  RefBook::find('teachers_users')->getValue($this->teachers_sign);
+        $receiverId = RefBook::find('teachers_users')->getValue($this->teachers_sign);
         Yii::$app->mailbox->send($receiverId, 'send_approve', $this, $this->sign_message);
     }
-/*
-    public function beforeSave($insert) // не работает
-    {
-        if($this->admin_flag === false) {
-            $this->sign_message = '';
-        }
-        parent::beforeSave($insert);
-    }*/
+
 }

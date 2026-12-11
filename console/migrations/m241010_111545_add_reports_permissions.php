@@ -45,6 +45,7 @@ class m241010_111545_add_reports_permissions extends PermissionsMigration
                         '/admin/reports/statistics/studyplan-stat',
                         '/admin/reports/statistics/studyplan-progress-stat',
                         '/admin/reports/statistics/visits-stat',
+                        '/admin/reports/statistics/programm-stat',
                         '/admin/reports/summary-progress/index',
                         '/admin/reports/working-time/index',
                         '/admin/reports/working-time/summary',

@@ -51,6 +51,16 @@ $form = ActiveForm::begin([
                             ]
                         )->label('Месяц и год');
                         ?>
+                        <?= $form->field($model_date, 'view_flag')->radioList([0 => 'все', 1 => 'только заполненные', 2 => 'только проблемные'],[
+                            'disabled' => false,
+                            'onchange' => 'js: $(this).closest("form").submit()',
+                        ])->label('Показать журналы'); ?>
+                        <?= $form->field($model_date, 'disorder_flag')->checkbox([
+                            'disabled' => false,
+                            'onchange' => 'js: $(this).closest("form").submit()',
+//                                'options' => [\artsoft\helpers\ArtHelper::getStudyYearDefault() => ['Selected' =>  true ],
+//                                ],
+                        ])->label('скрыть занятия преподавателей на больничном'); ?>
                     </div>
                 </div>
             </div>

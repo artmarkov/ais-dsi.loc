@@ -9,6 +9,7 @@ use artsoft\helpers\Schedule;
 use common\models\own\Department;
 use common\models\routine\Routine;
 use common\models\schedule\ConsultScheduleConfirm;
+use common\models\studyplan\Studyplan;
 use common\models\studyplan\StudyplanSubjectHist;
 use Yii;
 use yii\db\Query;
@@ -26,13 +27,12 @@ class TeachersTimesheet
     const DAYOFF = 'В'; // Выходной
     const DISORDER = 'Б'; // Больничный
 
-    protected $is_lesson_mark = true; // учитывать выставление оценки
     protected $is_consult_confirm; // true - учитывать только утвержденные консультации
     protected $template_name;
     protected $timestamp_in;
     protected $timestamp_out;
     protected $is_avans;
-    protected $progress_flag;
+    protected $progress_flag = true; // учитывать выставление оценки
     protected $routine;
     protected $subject_type_id;
     protected $activity_list;
@@ -46,6 +46,7 @@ class TeachersTimesheet
     protected $teachers_day_schedule_total;
     protected $lesson_fact;
     protected $holidays_flag;
+    protected $studyplanSubjectsPass;
 
     public function __construct($model_date)
     {
@@ -57,10 +58,11 @@ class TeachersTimesheet
         $this->plan_year = ArtHelper::getStudyYearDefault(9, $this->timestamp_in);
         $this->subject_type_id = $model_date->subject_type_id;
         $this->activity_list = array_filter($model_date->activity_list);
-        $this->progress_flag = $model_date->progress_flag ?? false;
-        $this->holidays_flag = $model_date->holidays_flag ?? false;
+//        $this->progress_flag = $model_date->progress_flag ?? false;
+        $this->holidays_flag = $model_date->holidays_flag && $this->subject_type_id != 1000 ? true : false; // для внебюджета
         $this->is_avans = $model_date->is_avans ?? false;
         $this->is_consult_confirm = $model_date->is_consult_confirm ?? false;
+        $this->studyplanSubjectsPass = StudyplanSubjectHist::getStudyplanSubjectPass($this->timestamp_in);
         $this->routine = $this->getRoutine();
         $this->activities = $this->getTeachersActivities();
         $this->teachers_list = $this->getTeachersList();
@@ -93,19 +95,6 @@ class TeachersTimesheet
         }
         return $routine;
     }
-
-//    protected function getRoutineDisorder()
-//    {
-//        return Routine::find()
-//            ->select(new \yii\db\Expression('users_id, date_part(\'day\'::text, to_timestamp(start_date+10800)) AS day'))
-////            ->where(['AND',
-////                ['<=', 'start_date', $this->timestamp_in],
-////                ['>=', 'end_date', $this->timestamp_out],
-////            ])
-//            ->andWhere(['cat_id' => 1005])
-//            ->asArray()
-//            ->all();
-//    }
 
     protected function getLessonsFact()
     {
@@ -163,8 +152,7 @@ class TeachersTimesheet
             ->where(['teachers_id' => $this->teachers_list])
             ->andWhere(['between', 'datetime_in', $this->timestamp_in, $this->timestamp_out])
             ->andWhere(['subject_type_id' => $this->subject_type_id])
-            ->andWhere(['status' => 1])
-            ->andWhere(['not in', 'studyplan_subject_id', StudyplanSubjectHist::getStudyplanSubjectPass($this->timestamp_in)])
+            ->andWhere(['not in', 'studyplan_subject_id', $this->studyplanSubjectsPass])
             ->orderBy('datetime_in')
             ->all();
         foreach ($models as $item => $data) {
@@ -190,7 +178,7 @@ class TeachersTimesheet
             ->andWhere(['plan_year' => $this->plan_year])
             ->andWhere(['subject_type_id' => $this->subject_type_id])
             ->andWhere(['status' => 1])
-            ->andWhere(['not in', 'studyplan_subject_id', StudyplanSubjectHist::getStudyplanSubjectPass($this->timestamp_in)])
+            ->andWhere(['not in', 'studyplan_subject_id', $this->studyplanSubjectsPass])
             ->groupBy('studyplan_subject_id, subject_sect_studyplan_id, direction_id, direction_vid_id, teachers_id, subject_type_id')
             ->all();
 
@@ -255,7 +243,7 @@ class TeachersTimesheet
         $day_out = !$this->is_avans ? date('j', $this->timestamp_out) : 15;
 
         $data['time_total'] = $data['time_total_15'] = null;
-        $summ = $summ_15 =0;
+        $summ = $summ_15 = 0;
         $summ_disorder_15 = 0;
         $summ_disorder_30 = 0;
         for ($day = $day_in; $day <= $day_out; $day++) {
@@ -335,7 +323,7 @@ class TeachersTimesheet
 
         $userId = Yii::$app->user->identity->getId();
         $teachersId = RefBook::find('users_teachers')->getValue($userId);
-        $teachersModel = Teachers::findOne(['id' => $teachersId]);
+        $teachersModel = $teachersId ? (Teachers::findOne(['id' => $teachersId]) ?? null) : null;
 
         foreach ($this->activities as $item => $d) {
             $department_list[] = $d->department_list;
@@ -367,7 +355,7 @@ class TeachersTimesheet
             'departments' => $this->getDepartmentsString($departmentsIds),
             'leader_iof' => Yii::$app->settings->get('own.head'),
             'employee_post' => isset($teachersModel->position) ? 'Исполнитель - ' . $teachersModel->position->name : '',
-            'employee_iof' => RefBook::find('teachers_fio')->getValue($teachersId),
+            'employee_iof' => $teachersId ? RefBook::find('teachers_fio')->getValue($teachersId) : '',
             'doc_data_mark' => Yii::$app->formatter->asDate(time(), 'php:d.m.Y'),
             'data_doc' => Yii::$app->formatter->asDate(time(), 'php:d.m.Y'),
             'doc_accountant_post' => 'Начальник отдела',

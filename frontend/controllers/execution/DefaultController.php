@@ -4,6 +4,8 @@ namespace frontend\controllers\execution;
 
 use artsoft\helpers\ArtHelper;
 use common\models\execution\ExecutionProgress;
+use common\models\execution\ProgressAvailable;
+use common\models\execution\search\ProgressAvailableSearch;
 use common\models\studyplan\search\ThematicViewSearch;
 use common\models\teachers\PortfolioView;
 use common\models\user\UserCommon;
@@ -62,33 +64,76 @@ class DefaultController extends MainController
         return $this->renderIsAjax('thematic-sign', compact('dataProvider', 'searchModel',  'model_date', 'model'));
     }
 
+//    public function actionProgress()
+//    {
+//        $this->view->params['tabMenu'] = $this->tabMenu;
+//        $this->view->params['breadcrumbs'][] = 'Контроль заполнения журналов успеваемости';
+//
+//        $session = Yii::$app->session;
+//
+//        $model_date = new DynamicModel(['date_in','teachersIds']);
+//        $model_date->addRule(['date_in'], 'required')
+//            ->addRule(['date_in'], 'date', ['format' => 'php:m.Y']);
+//
+//        if (!($model_date->load(Yii::$app->request->post()) && $model_date->validate())) {
+//            $mon = date('m');
+//            $year = date('Y');
+//            $model_date->date_in = $session->get('_progress_date_in') ?? Yii::$app->formatter->asDate(mktime(0, 0, 0, $mon, 1, $year), 'php:m.Y');
+//        }
+//        $session->set('_progress_date_in', $model_date->date_in);
+//
+//        $model_date->teachersIds =  Teachers::find()
+//            ->select('teachers.id')
+//            ->joinWith(['user'])
+//            ->where(['in', 'teachers.id', Teachers::getTeachersForTeacher($this->teachers_id)])
+//           // ->andWhere(['!=', 'teachers.id', $this->teachers_id])
+//            ->andWhere(['=', 'status', UserCommon::STATUS_ACTIVE])->column();
+//        $models = ExecutionProgress::getData($model_date);
+//        $model = $models->getDataTeachers();
+//        return $this->renderIsAjax('progress', compact('model','model_date'));
+//    }
+
     public function actionProgress()
     {
         $this->view->params['tabMenu'] = $this->tabMenu;
-        $this->view->params['breadcrumbs'][] = 'Контроль заполнения журналов успеваемости';
+        $this->view->params['breadcrumbs'][] = 'Контроль проверок и заполнения журналов успеваемости';
 
         $session = Yii::$app->session;
 
-        $model_date = new DynamicModel(['date_in','teachersIds']);
+        $model_date = new DynamicModel(['date_in', 'teachersIds']);
         $model_date->addRule(['date_in'], 'required')
-            ->addRule(['date_in'], 'date', ['format' => 'php:m.Y']);
+            ->addRule(['date_in'], 'date', ['format' => 'php:m.Y'])
+            ->addRule('disorder_flag', 'integer')
+            ->addRule('view_flag', 'integer');
 
         if (!($model_date->load(Yii::$app->request->post()) && $model_date->validate())) {
             $mon = date('m');
             $year = date('Y');
-            $model_date->date_in = $session->get('_progress_date_in') ?? Yii::$app->formatter->asDate(mktime(0, 0, 0, $mon, 1, $year), 'php:m.Y');
+            $model_date->date_in = $session->get('_execution_date_in') ?? Yii::$app->formatter->asDate(mktime(0, 0, 0, $mon, 1, $year), 'php:m.Y');
+            $model_date->view_flag = $session->get('_execution_view_flag') ?? 0;
+            $model_date->disorder_flag = $session->get('_execution_disorder_flag') ?? 0;
         }
-        $session->set('_progress_date_in', $model_date->date_in);
+        $session->set('_execution_date_in', $model_date->date_in);
+        $session->set('_execution_view_flag', $model_date->view_flag);
+        $session->set('_execution_disorder_flag', $model_date->disorder_flag);
 
         $model_date->teachersIds =  Teachers::find()
             ->select('teachers.id')
             ->joinWith(['user'])
             ->where(['in', 'teachers.id', Teachers::getTeachersForTeacher($this->teachers_id)])
-           // ->andWhere(['!=', 'teachers.id', $this->teachers_id])
+            // ->andWhere(['!=', 'teachers.id', $this->teachers_id])
             ->andWhere(['=', 'status', UserCommon::STATUS_ACTIVE])->column();
-        $models = ExecutionProgress::getData($model_date);
+        $models = ProgressAvailable::getData($model_date);
         $model = $models->getDataTeachers();
-        return $this->renderIsAjax('progress', compact('model','model_date'));
+        $searchModel = new ProgressAvailableSearch($model['data']);
+        $dataProvider = $searchModel->search(Yii::$app->request->get());
+
+        return $this->renderIsAjax('@backend/views/execution/default/progress-available', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'model' => $model,
+            'model_date' => $model_date,
+        ]);
     }
 
 

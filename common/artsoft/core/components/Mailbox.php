@@ -78,7 +78,7 @@ class Mailbox extends Component
         $this->module = $this->model ? StringHelper::basename($model::className()) : null;
         $this->teachers_id = RefBook::find('users_teachers')->getValue($receiver_id) ?? null;
         $teachers_sender_id = RefBook::find('users_teachers')->getValue(Yii::$app->user->identity->id) ?? null;
-        $this->teachers_sender_fio = RefBook::find('teachers_fio')->getValue($teachers_sender_id);
+        $this->teachers_sender_fio = $teachers_sender_id ? RefBook::find('teachers_fio')->getValue($teachers_sender_id) : null;
         $this->sign_message = $content;
         $this->isAdmin = in_array($receiver_id, User::getUsersByRole('administrator'));
 

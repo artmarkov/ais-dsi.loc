@@ -118,7 +118,7 @@ class ConsultSchedule extends \yii\db\ActiveRecord
 
     public function scheduleOverLapping($attribute, $params, $validator)
     {
-        if ($this->getConsultScheduleOverLapping()) {
+        if ($this->isNewRecord && $this->getConsultScheduleOverLapping()) {
             $message = 'В одной аудитории накладка по времени!';
             $this->addError($attribute, $message);
         }

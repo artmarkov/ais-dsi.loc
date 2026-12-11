@@ -24,7 +24,7 @@ class SummaryProgressController extends MainController
         $model_date = new DynamicModel(['plan_year', 'education_cat_id', 'programm_id', 'subject_type_id', 'subject_form_id', 'course'/*, 'vid_sert'*/]);
         $model_date->addRule(['plan_year', 'education_cat_id', 'programm_id'/*, 'vid_sert'*/], 'required')
             ->addRule(['plan_year', 'education_cat_id'/*, 'vid_sert'*/], 'integer')
-            ->addRule(['programm_id', 'subject_form_id', 'subject_type_id', 'course', 'finish_flag', 'speciality_flag'], 'safe');
+            ->addRule(['programm_id', 'subject_form_id', 'subject_type_id', 'course', 'finish_flag', 'speciality_flag', 'expelled_flag'], 'safe');
         if (!($model_date->load(Yii::$app->request->post()) && $model_date->validate())) {
             $model_date->plan_year = $session->get('__frontendPlanYear') ?? \artsoft\helpers\ArtHelper::getStudyYearDefault();
             $model_date->programm_id = $session->get('_summary_progress_programm_id') ?: ''/*EducationProgramm::getProgrammScalar()*/;
@@ -34,6 +34,7 @@ class SummaryProgressController extends MainController
             $model_date->course = $session->get('_summary_progress_course') ?: '';
             $model_date->finish_flag = $session->get('_summary_progress_finish_flag') ?: false;
             $model_date->speciality_flag = false;
+            $model_date->expelled_flag = false;
         }
 
         $session->set('__frontendPlanYear', $model_date->plan_year);

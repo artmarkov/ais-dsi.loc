@@ -25,7 +25,7 @@ class SchoolplanViewSearch extends SchoolplanView
     public function rules()
     {
         return [
-            [['id', 'auditory_id', 'category_id', 'form_partic', 'visit_poss', 'important_event', 'num_users', 'num_winners', 'num_visitors', 'created_at', 'created_by', 'updated_at', 'updated_by', 'version', 'author_id', 'doc_status', 'bars_flag', 'ideolog_flag'], 'integer'],
+            [['id', 'auditory_id', 'category_id', 'form_partic', 'visit_poss', 'important_event', 'num_users', 'num_winners', 'num_visitors', 'created_at', 'created_by', 'updated_at', 'updated_by', 'version', 'author_id', 'doc_status', 'bars_flag', 'ideolog_flag', 'afisha_available_flag'], 'integer'],
             [['title', 'places', 'department_list', 'executors_list', 'partic_price', 'visit_content', 'region_partners', 'site_url', 'site_media', 'description', 'rider', 'result', 'auditory_places', 'datetime_in', 'datetime_out'], 'safe'],
         ];
     }
@@ -91,6 +91,7 @@ class SchoolplanViewSearch extends SchoolplanView
             'doc_status' => $this->doc_status,
             'bars_flag' => $this->bars_flag,
             'ideolog_flag' => $this->ideolog_flag,
+            'afisha_available_flag' => $this->afisha_available_flag,
         ]);
 
         $query->andFilterWhere(['like', 'title', $this->title])

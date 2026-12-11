@@ -20,7 +20,7 @@ $form = ActiveForm::begin([
     'validateOnBlur' => false,
 ])
 ?>
-    <div class="sect-search">
+    <div class="teachers-confirm">
         <div class="panel panel-default">
             <div class="panel-heading">
                 Статус подписи

@@ -8,6 +8,7 @@ use artsoft\grid\GridQuickLinks;
 use common\models\schoolplan\SchoolplanPerform;
 use artsoft\helpers\Html;
 use artsoft\grid\GridPageSize;
+use yii\helpers\ArrayHelper;
 
 /* @var $this yii\web\View */
 /* @var $searchModel common\models\schoolplan\search\SchoolplanPerformSearch */
@@ -15,7 +16,8 @@ use artsoft\grid\GridPageSize;
 /* @var $modelScoolplan \common\models\schoolplan\Schoolplan */
 
 $teachers_list = RefBook::find('teachers_fio')->getList();
-$studyplan_subject_list = RefBook::find('subject_memo_4')->getList();
+$studyplanSubjectIds = ArrayHelper::getColumn(ArrayHelper::toArray($dataProvider->models), 'studyplan_subject_id');
+$studyplan_subject_list = RefBook::find('subject_memo_4')->getList($studyplanSubjectIds);
 ?>
 <div class="schoolplan-perform-index">
     <div class="panel">

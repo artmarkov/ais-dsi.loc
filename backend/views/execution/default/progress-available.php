@@ -7,6 +7,8 @@ use artsoft\helpers\RefBook;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\widgets\Pjax;
+
+
 $teachers_list = RefBook::find('teachers_fio')->getList();
 
 $columns = [
@@ -16,7 +18,7 @@ $columns = [
         'label' => $model['attributes']['teachers_id'],
         'value' => function ($models) use ($teachers_list){
             return Html::a($teachers_list[$models['teachers_id']],
-                ['/teachers/default/schedule-items', 'id' => $models['teachers_id']],
+                [\artsoft\Art::isBackend() ? '/teachers/default/schedule-items' : '/execution/teachers/schedule-items', 'id' => $models['teachers_id']],
                 [
                     'target' => '_blank',
 //                    'class' => 'btn btn-link',
@@ -37,7 +39,7 @@ $columns = [
 
     ],
     ['class' => 'artsoft\grid\CheckboxColumn', 'options' => ['style' => 'width:10px'], 'checkboxOptions' => function ($models, $key, $index, $column) {
-        return ['value' => $models['subject_sect_studyplan_id'] . '||' . $models['subject_key']];
+        return ['value' => ($models['timestamp_in'] . '||' . $models['teachers_id'] . '||' . $models['subject_sect_studyplan_id']. '||' . $models['subject_key'])];
     },
         'visible' => \artsoft\Art::isBackend(),
     ],
@@ -50,15 +52,25 @@ $columns = [
         'format' => 'raw',
 
     ],
-
     [
         'attribute' => 'confirm_status',
         'label' => $model['attributes']['confirm_status'],
-        'filter' => \common\models\education\ProgressConfirm::getDocStatusList(),
+        'filter' => false,
+//        'filter' => \common\models\education\ProgressConfirm::getDocStatusList(),
         'value' => function ($models) {
-            return  \common\models\education\ProgressConfirm::getDocStatusValue($models['confirm_status']);
+            return  \common\models\education\ProgressConfirm::getStatusLabel($models['confirm_status']);
+        },
+        'contentOptions' => ['style'=>"text-align:center; vertical-align: middle;"],
+        'format' => 'raw',
+    ],
+    [
+        'attribute' => 'teachers_sign',
+        'label' => $model['attributes']['teachers_sign'],
+        'value' => function ($models) use ($teachers_list){
+            return $teachers_list[$models['teachers_sign']] ?? '';
         },
         'format' => 'raw',
+
     ],
     [
         'attribute' => 'scale',
@@ -69,24 +81,6 @@ $columns = [
         'format' => 'raw',
 
     ],
-//    [
-//        'attribute' => 'scale_0',
-//        'label' => $model['attributes']['scale_0'],
-//        'value' => function ($models) {
-//            return $models['scale_0'];
-//        },
-//        'format' => 'raw',
-//
-//    ],
-//    [
-//        'attribute' => 'scale_1',
-//        'label' => $model['attributes']['scale_1'],
-//        'value' => function ($models) {
-//            return $models['scale_1'];
-//        },
-//        'format' => 'raw',
-//
-//    ],
 ];
 
 ?>
@@ -110,9 +104,9 @@ $columns = [
                             ])*/
                             ?>
                         </div>
-                        <div class="col-sm-6 text-right">
-                            <?= \artsoft\grid\GridPageSize::widget(['pjaxId' => 'studyplan-progress-grid-pjax']) ?>
-                        </div>
+                        <!--<div class="col-sm-6 text-right">
+                            <?/*= \artsoft\grid\GridPageSize::widget(['pjaxId' => 'studyplan-progress-grid-pjax']) */?>
+                        </div>-->
                     </div>
                     <?php
                     Pjax::begin([
@@ -123,36 +117,22 @@ $columns = [
                     echo GridView::widget([
                         'id' => 'studyplan-progress-grid',
                         'pjax' => false,
-                        'dataProvider' => new \yii\data\ArrayDataProvider([
-                            'allModels' => $model['data'],
-                            'sort' => false,
-                           /* 'sort' => [
-                                'attributes' => array_keys($model['attributes'])
-                            ],*/
-                            'pagination' => false,
-                        ]),
+                        'filterModel' => $searchModel,
+                        'dataProvider' => $dataProvider,
                         'panel' => [
                             'heading' => false,
                             'type' => '',
-                            'footer' => \common\models\execution\ExecutionProgressConfirm::getCheckLabelHints(),
+                            'footer' => \common\models\execution\ProgressAvailable::getCheckLabelHints(),
                         ],
-                        'bulkActionOptions' => [
+                        'bulkActionOptions' => \artsoft\Art::isBackend() ? [
                             'gridId' => 'studyplan-progress-grid',
-                            'actions' => [
-                                Url::to(['bulk-status_greed']) => 'Перевести в статус "Проверено"',
-                            ] //Configure here you bulk actions
-                        ],
+                            'actions' =>  [
+                                Url::to(['bulk-status', 'status' => 1]) => 'Перевести в статус "Проверено"',
+                                Url::to(['bulk-status', 'status' => 2]) => 'Перевести в статус "На проверке"',
+                                Url::to(['bulk-status', 'status' => 3]) => 'Перевести в статус "На доработке"',
+                            ]
+                        ] : [],
                         'columns' => $columns,
-//                        'beforeHeader' => [
-//                            [
-//                                'columns' => [
-//                                    ['content' => 'Преподаватель', 'options' => ['colspan' => 2, 'class' => 'text-center warning']],
-//                                    ['content' => \artsoft\helpers\ArtHelper::getHalfYearValue(1), 'options' => ['colspan' => 2, 'class' => 'text-center info']],
-//                                    ['content' => \artsoft\helpers\ArtHelper::getHalfYearValue(2), 'options' => ['colspan' => 2, 'class' => 'text-center info']],
-//                                ],
-//                                'options' => ['class' => 'skip-export'] // remove this row from export
-//                            ]
-//                        ],
                     ]);
                     ?>
                 </div>

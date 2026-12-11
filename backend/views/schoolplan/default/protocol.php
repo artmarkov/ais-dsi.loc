@@ -2,6 +2,7 @@
 
 use artsoft\helpers\RefBook;
 use common\models\studyplan\StudyplanThematicItems;
+use yii\helpers\ArrayHelper;
 use yii\widgets\Pjax;
 use artsoft\grid\GridView;
 use common\models\schoolplan\SchoolplanProtocol;
@@ -14,7 +15,8 @@ use artsoft\grid\GridPageSize;
 /* @var $model_confirm \common\models\schoolplan\SchoolplanProtocolConfirm */
 
 $teachers_list = RefBook::find('teachers_fio')->getList();
-$studyplan_subject_list = RefBook::find('subject_memo_4')->getList();
+$studyplanSubjectIds = ArrayHelper::getColumn(ArrayHelper::toArray($dataProvider->models), 'studyplan_subject_id');
+$studyplan_subject_list = RefBook::find('subject_memo_4')->getList($studyplanSubjectIds);
 $schoolplan = \common\models\schoolplan\Schoolplan::findOne($id);
 $lessonMarks = \common\models\education\LessonMark::getMarkLabelForStudent();
 ?>

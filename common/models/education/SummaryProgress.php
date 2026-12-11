@@ -35,7 +35,7 @@ class SummaryProgress
         $this->education_cat_id = $model_date->education_cat_id;
         $this->programm_id = $model_date->programm_id;
         $this->finish_flag = $model_date->finish_flag;
-        $this->expelled_flag = $model_date->expelled_flag;
+        $this->expelled_flag = $model_date->expelled_flag ?: false;
         $this->speciality_flag = $model_date->speciality_flag ?: false;
         $this->subject_type_id = $model_date->subject_type_id;
         $this->subject_form_id = $model_date->subject_form_id;

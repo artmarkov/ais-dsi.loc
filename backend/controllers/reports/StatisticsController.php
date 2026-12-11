@@ -2,6 +2,8 @@
 
 namespace backend\controllers\reports;
 
+use common\models\education\EducationCat;
+use common\models\reports\ProgrammStat;
 use common\models\reports\SchoolplanReport;
 use common\models\reports\StudyplanProgressReport;
 use common\models\reports\StudyplanReport;
@@ -67,7 +69,7 @@ class StatisticsController extends \backend\controllers\DefaultController
         $model_date = new DynamicModel(['plan_year', 'education_cat_id', 'programm_id', 'subject_type_id', 'subject_form_id', 'course']);
         $model_date->addRule(['plan_year', 'education_cat_id', 'programm_id'], 'required')
             ->addRule(['plan_year', 'education_cat_id'], 'integer')
-            ->addRule(['programm_id', 'subject_type_id', 'course', 'finish_flag', 'speciality_flag', 'subject_form_id'], 'safe');
+            ->addRule(['programm_id', 'subject_type_id', 'course', 'finish_flag', 'speciality_flag', 'subject_form_id', 'expelled_flag'], 'safe');
         if (!($model_date->load(Yii::$app->request->post()) && $model_date->validate())) {
 
             $model_date->plan_year = $session->get('__backendPlanYear') ?? \artsoft\helpers\ArtHelper::getStudyYearDefault();
@@ -87,6 +89,37 @@ class StatisticsController extends \backend\controllers\DefaultController
         ]);
     }
 
+    public function actionProgrammStat()
+    {
+        $session = Yii::$app->session;
+        $this->view->params['tabMenu'] = $this->tabMenu;
+
+        $model_date = new DynamicModel(['plan_year', 'education_cat_id', 'programm_id', 'course', 'teachers_id']);
+        $model_date->addRule(['plan_year', 'education_cat_id'], 'required')
+            ->addRule(['plan_year', 'education_cat_id'], 'integer')
+            ->addRule(['programm_id', 'course', 'teachers_id'], 'safe');
+        if (!($model_date->load(Yii::$app->request->post()) && $model_date->validate())) {
+
+            $model_date->plan_year = $session->get('__backendPlanYear') ?? \artsoft\helpers\ArtHelper::getStudyYearDefault();
+            $model_date->education_cat_id = $session->get('_education_cat_id_stat') ?: EducationCat::getEducationCatScalar();
+            $model_date->programm_id = $session->get('_programm_stat') ?: ''/*EducationProgramm::getProgrammScalar()*/;
+            $model_date->teachers_id = $session->get('_teachers_stat') ?? [];
+            $model_date->course = $session->get('_course_stat') ?: '';
+        }
+
+        $session->set('__backendPlanYear', $model_date->plan_year);
+        $session->set('_education_cat_id_stat', $model_date->education_cat_id);
+        $session->set('_programm_stat', $model_date->programm_id);
+        $session->set('_teachers_stat', $model_date->teachers_id);
+        $session->set('_course_stat', $model_date->course);
+
+        $model = new ProgrammStat($model_date);
+        return $this->renderIsAjax('programm-stat', [
+            'model_date' => $model_date,
+            'model' => $model->getData(),
+        ]);
+    }
+
     public function actionVisitsStat()
     {
         $this->view->params['tabMenu'] = $this->tabMenu;
@@ -99,5 +132,6 @@ class StatisticsController extends \backend\controllers\DefaultController
         ['label' => 'Статистика по учебной работе', 'url' => ['/reports/statistics/studyplan-stat']],
         ['label' => 'Статистика по успеваемости', 'url' => ['/reports/statistics/studyplan-progress-stat']],
         ['label' => 'Статистика по посещаемости', 'url' => ['/reports/statistics/visits-stat']],
+        ['label' => 'Статистика преподавателей по программам', 'url' => ['/reports/statistics/programm-stat']],
     ];
 }

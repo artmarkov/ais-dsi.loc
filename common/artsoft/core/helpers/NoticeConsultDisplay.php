@@ -74,6 +74,7 @@ class NoticeConsultDisplay
     public function getTeachersOverLoad()
     {
         $load_data = [];
+        $delta_time = Yii::$app->settings->get('module.student_delta_time');
         $array = ConsultScheduleView::find()
             ->select(new \yii\db\Expression('teachers_load_id, load_time_consult, (SUM(datetime_out) - SUM(datetime_in)) as full_time, COUNT(teachers_load_id) as qty'))
             ->where(['teachers_load_id' => $this->teachersLoadIds])
@@ -83,7 +84,7 @@ class NoticeConsultDisplay
         $array = ArrayHelper::index($array, 'teachers_load_id');
         foreach ($array as $teachers_load_id => $data) {
             $weekTime = Schedule::academ2astr($data['load_time_consult']);
-            if ($data['load_time_consult'] != 0 && $data['full_time'] != null && abs(($weekTime - $data['full_time'])) > 0) {
+            if ($data['load_time_consult'] != 0 && $data['full_time'] != null && abs(($weekTime - $data['full_time'])) > ($delta_time * ($data['qty'] - ($data['qty'] > 1 ? $data['qty'] / 2 : 0)))) {
                 $load_data[$teachers_load_id] = ['load_time_consult' => $data['load_time_consult'], 'full_time' => $data['full_time'], 'delta_time' => abs(($weekTime - $data['full_time']) / 60)];
             }
         }

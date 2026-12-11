@@ -107,5 +107,13 @@ class EducationCat extends \artsoft\db\ActiveRecord
     {
         return self::find()->select(['name', 'id'])->indexBy('id')->column();
     }
-    
+
+    public static function getEducationCatScalar()
+    {
+        return self::find()
+            ->where(['status' => self::STATUS_ACTIVE])
+            ->select('id')
+            ->scalar();
+    }
+
 }

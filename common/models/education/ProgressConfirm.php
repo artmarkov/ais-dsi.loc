@@ -2,6 +2,7 @@
 
 namespace common\models\education;
 
+use artsoft\behaviors\MaskOnReadBehavior;
 use artsoft\helpers\RefBook;
 use common\models\teachers\Teachers;
 use Yii;
@@ -47,6 +48,11 @@ class ProgressConfirm  extends \artsoft\db\ActiveRecord
         return [
             BlameableBehavior::class,
             TimestampBehavior::class,
+            [
+                'class' => MaskOnReadBehavior::class,
+                'attributes' => ['sign_message'],
+                'values' => ['sign_message' => ''],
+            ],
         ];
     }
 
@@ -134,11 +140,32 @@ class ProgressConfirm  extends \artsoft\db\ActiveRecord
     public static function getDocStatusListOptions()
     {
         return array(
-            [self::DOC_STATUS_DRAFT, Yii::t('art', 'Draft'), 'default'],
+            [self::DOC_STATUS_DRAFT, Yii::t('art', 'Draft'), 'info'],
             [self::DOC_STATUS_AGREED, Yii::t('art', 'Verified'), 'success'],
             [self::DOC_STATUS_WAIT, Yii::t('art', 'OnVerif'), 'warning'],
-            [self::DOC_STATUS_MODIF, Yii::t('art', 'Modif'), 'warning'],
+            [self::DOC_STATUS_MODIF, Yii::t('art', 'Modif'), 'danger'],
         );
+    }
+
+    public static function getStatusLabel($status)
+    {
+        switch ($status) {
+            case self::DOC_STATUS_DRAFT:
+                $label = '<span class="label label-info">' . Yii::t('art', 'Draft') . '</span>';
+                break;
+            case self::DOC_STATUS_AGREED:
+                $label = '<span class="label label-success">' . Yii::t('art', 'Verified') . '</span>';
+                break;
+            case self::DOC_STATUS_WAIT:
+                $label = '<span class="label label-warning">' . Yii::t('art', 'OnVerif') . '</span>';
+                break;
+            case self::DOC_STATUS_MODIF:
+                $label = '<span class="label label-danger">' . Yii::t('art', 'Modif') . '</span>';
+                break;
+            default:
+                $label = '';
+        }
+        return $label;
     }
 
     public function modifMessage()
@@ -157,11 +184,6 @@ class ProgressConfirm  extends \artsoft\db\ActiveRecord
     {
         $receiverId =  RefBook::find('teachers_users')->getValue($this->teachers_sign);
         Yii::$app->mailbox->send($receiverId, 'send_approve', $this, $this->sign_message);
-    }
-    public function afterFind()
-    {
-        $this->sign_message = '';
-        parent::afterFind();
     }
 
     public function getSubject() {

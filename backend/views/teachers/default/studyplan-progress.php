@@ -25,11 +25,16 @@ $columnsHeader = [];
 foreach ($model['columns'] as $my => $qty) {
     $columnsHeader[] = ['content' => $my, 'options' => ['colspan' => $qty, 'class' => 'text-center']];
 }
-$lessonDates = \yii\helpers\ArrayHelper::getColumn($model['data'][0]['lesson_timestamp'], 'lesson_date');
-$lessonItems = LessonItems::isLessonAllExist($model['data'][0]['subject_sect_studyplan_id'], 0, $lessonDates);
-$lessons = \yii\helpers\ArrayHelper::index($lessonItems, 'lesson_date');
-$is_schedule_exists = SubjectScheduleStudyplanView::getScheduleIsExist($model['data'][0]['subject_sect_studyplan_id'], 0);
+$lessons = [];
+$is_schedule_exists = false;
+
 //echo '<pre>' . print_r($model, true) . '</pre>'; die();
+if(isset($model['data'][0])) { // отсекаем, если не выбрана группа и список пуст
+    $lessonDates = \yii\helpers\ArrayHelper::getColumn($model['data'][0]['lesson_timestamp'], 'lesson_date');
+    $lessonItems = LessonItems::isLessonAllExist($model['data'][0]['subject_sect_studyplan_id'], 0, $lessonDates);
+    $lessons = \yii\helpers\ArrayHelper::index($lessonItems, 'lesson_date');
+    $is_schedule_exists = SubjectScheduleStudyplanView::getScheduleIsExist($model['data'][0]['subject_sect_studyplan_id'], 0);
+}
 $editMarks = function ($model, $key, $index, $widget) use ($modelTeachers, $attestation_flag, $user_id, $lessons, $is_schedule_exists) {
     $content = [];
     if ($is_schedule_exists) {
