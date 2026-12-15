@@ -32,7 +32,7 @@ class TeachersTimesheet
     protected $timestamp_in;
     protected $timestamp_out;
     protected $is_avans;
-    protected $progress_flag = true; // учитывать выставление оценки
+    protected $progress_flag; // учитывать выставление оценки
     protected $routine;
     protected $subject_type_id;
     protected $activity_list;
@@ -58,7 +58,7 @@ class TeachersTimesheet
         $this->plan_year = ArtHelper::getStudyYearDefault(9, $this->timestamp_in);
         $this->subject_type_id = $model_date->subject_type_id;
         $this->activity_list = array_filter($model_date->activity_list);
-//        $this->progress_flag = $model_date->progress_flag ?? false;
+        $this->progress_flag = $this->subject_type_id == 1001 ? false : true;
         $this->holidays_flag = $model_date->holidays_flag && $this->subject_type_id != 1000 ? true : false; // для внебюджета
         $this->is_avans = $model_date->is_avans ?? false;
         $this->is_consult_confirm = $model_date->is_consult_confirm ?? false;

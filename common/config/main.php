@@ -113,7 +113,7 @@ return [
         ],
         'gii' => [
             'class' => 'yii\gii\Module',
-            'allowedIPs' => ['*'],
+            'allowedIPs' => ['127.0.0.1', '::1'],
             'generators' => [
                 'art-crud' => [
                     'class' => 'artsoft\generator\crud\Generator',
@@ -126,9 +126,9 @@ return [
                 ],
             ],
         ],
-        'dbmanager' => [
+        /*'dbmanager' => [
             'class' => 'artsoft\dbmanager\DbmanagerModule',
             'dumpPath' => '@frontend/runtime/db/',
-        ],
+        ],*/
     ],
 ];
