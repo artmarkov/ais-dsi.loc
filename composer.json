@@ -4,6 +4,14 @@
   "keywords": ["yii2", "framework", "advanced", "project template"],
   "homepage": "http://www.yiiframework.com/",
   "type": "project",
+  "autoload": {
+    "psr-4": {
+      "backend\\": "backend",
+      "common\\": "common",
+      "console\\": "console",
+      "frontend\\": "frontend"
+    }
+  },
   "license": "BSD-3-Clause",
   "support": {
     "issues": "https://github.com/yiisoft/yii2/issues?state=open",
