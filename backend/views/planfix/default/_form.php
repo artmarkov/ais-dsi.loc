@@ -101,7 +101,6 @@ $this->registerJs($js);
                     <?= $form->field($model, 'status_reason')->textInput(['maxlength' => true]) ?>
                 </div>
             </div>
-            <?php if (!$model->isNewRecord) : ?>
 
             <div class="panel panel-primary">
                 <div class="panel-heading">
@@ -116,6 +115,7 @@ $this->registerJs($js);
                 </div>
             </div>
 
+            <?php if (!$model->isNewRecord) : ?>
             <?php DynamicFormWidget::begin([
                 'widgetContainer' => 'dynamicform_wrapper', // required: only alphanumeric characters plus "_" [A-Za-z0-9_]
                 'widgetBody' => '.container-items', // required: css class selector
@@ -151,7 +151,7 @@ $this->registerJs($js);
                                             </button>
                                         </div>
                                     <?php endif; ?>
-                                        <div class="clearfix"></div>
+                                    <div class="clearfix"></div>
                                 </div>
                                 <div class="panel-body">
                                     <?php

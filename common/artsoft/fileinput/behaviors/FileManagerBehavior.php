@@ -35,8 +35,38 @@ class FileManagerBehavior extends \yii\base\Behavior
     public function events()
     {
         return [
-            ActiveRecord::EVENT_BEFORE_DELETE => 'beforeDelete'
+            ActiveRecord::EVENT_BEFORE_DELETE => 'beforeDelete',
+            ActiveRecord::EVENT_AFTER_INSERT  => 'afterInsert',
         ];
+    }
+
+    public function afterInsert()
+    {
+        $token = (int) \Yii::$app->request->post('FileManagerBind');
+        if ($token < 0) {
+            FileManager::updateAll(
+                ['item_id' => $this->owner->{$this->owner_id}],
+                ['class' => $this->form_name ?? $this->owner->formName(), 'item_id' => $token]
+            );
+        }
+    }
+
+    /**
+     * Токен привязки файлов для несохранённой записи.
+     * Отрицательный, уникален в пределах секунды, влезает в int32.
+     * Кешируется на инстансе модели: повторные вызовы (несколько
+     * виджетов на одной форме) возвращают один и тот же токен.
+     */
+    private $bindId = null;
+
+    public function getFileManagerBindId()
+    {
+        if ($this->bindId === null) {
+            $this->bindId = $this->owner->isNewRecord
+                ? -(time() + random_int(1000, 300000000))
+                : $this->owner->id; // сохранённая запись — её реальный id
+        }
+        return $this->bindId;
     }
 
     public function getFiles()

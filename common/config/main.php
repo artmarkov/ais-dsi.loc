@@ -126,9 +126,9 @@ return [
                 ],
             ],
         ],
-        /*'dbmanager' => [
+        'dbmanager' => [
             'class' => 'artsoft\dbmanager\DbmanagerModule',
             'dumpPath' => '@frontend/runtime/db/',
-        ],*/
+        ],
     ],
 ];

@@ -171,8 +171,6 @@ $readonly_dep = \artsoft\Art::isFrontend() ? true : $readonly;
                 </div>
             </div>
 
-            <?php if (!$model->isNewRecord) : ?>
-
                 <div class="panel panel-info">
                     <div class="panel-heading">
                         Загруженные материалы
@@ -186,7 +184,6 @@ $readonly_dep = \artsoft\Art::isFrontend() ? true : $readonly;
                     </div>
                 </div>
 
-            <?php endif; ?>
             <div class="row">
                 <div class="col-sm-12">
                     <?= $form->field($model, 'efficiency_flag')->checkbox(['disabled' => $readonly]) ?>

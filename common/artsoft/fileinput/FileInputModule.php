@@ -29,10 +29,15 @@ class FileInputModule extends \yii\base\Module
     public $uploadPath;
     
     public $absolutePath;
-    
+
+    public $webPath; // путь для URL, относительно корня сайта
     
     public function init()
     {
+        if (!isset($this->webPath)) {
+            $this->webPath = $this->uploadPath; // обратная совместимость
+        }
+
          if (!isset($this->basePath)) {
             $this->basePath = '@frontend/web';
         }
@@ -51,7 +56,7 @@ class FileInputModule extends \yii\base\Module
         }
         
         if (!file_exists($this->absolutePath)) {
-           mkdir($this->absolutePath, 0777, true);
+           mkdir($this->absolutePath, 0775, true);
         }
         
         if (!is_dir($this->absolutePath)) {

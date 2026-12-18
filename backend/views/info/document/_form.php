@@ -32,12 +32,12 @@ use kartik\date\DatePicker;
                     if ('info/document' != Yii::$app->controller->id) {
                         echo Html::activeHiddenInput($model, "user_common_id");
                     } else {
-                        echo  $form->field($model->loadDefaultValues(), 'user_common_id')->widget(\kartik\select2\Select2::class, [
-                            'data' => UserCommon::getUsersCommonListByCategory(['teachers', 'employees','students','parents']),
+                        echo $form->field($model->loadDefaultValues(), 'user_common_id')->widget(\kartik\select2\Select2::class, [
+                            'data' => UserCommon::getUsersCommonListByCategory(['teachers', 'employees', 'students', 'parents']),
                             'showToggleAll' => false,
                             'options' => [
-                            'disabled' => $readonly,
-                                'value' =>  $model->user_common_id,
+                                'disabled' => $readonly,
+                                'value' => $model->user_common_id,
                                 'placeholder' => Yii::t('art/guide', 'Select ...'),
                                 'multiple' => false,
                             ],
@@ -62,17 +62,11 @@ use kartik\date\DatePicker;
 
                 </div>
             </div>
-            <?php
-            if (!$model->isNewRecord):
-                ?>
-                <div class="row">
-                    <div class="col-sm-12">
-                        <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], 'disabled' => $readonly]) ?>
-                    </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], 'disabled' => $readonly]) ?>
                 </div>
-            <?php
-            endif;
-            ?>
+            </div>
         </div>
         <div class="panel-footer">
             <div class="form-group btn-group">

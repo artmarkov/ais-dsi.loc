@@ -39,7 +39,7 @@ JS
     , \yii\web\View::POS_END);
 
 $readonlyParents = $readonly;
-if(User::hasRole(['parents'])) {
+if (User::hasRole(['parents'])) {
     $readonlyParents = false;
 }
 ?>
@@ -49,7 +49,7 @@ if(User::hasRole(['parents'])) {
     <?php
     $form = ActiveForm::begin([
         'fieldConfig' => [
-            'inputOptions' => ['readonly' =>  User::hasRole(['parents'], false) ? false : $readonly]
+            'inputOptions' => ['readonly' => User::hasRole(['parents'], false) ? false : $readonly]
         ],
         'id' => 'parents-form',
         'validateOnBlur' => false,
@@ -98,19 +98,17 @@ if(User::hasRole(['parents'])) {
                             <?= $form->field($model, 'sert_organ')->textInput(['maxlength' => true, 'disabled' => $readonlyParents]) ?>
                             <?= $form->field($model, 'sert_date')->widget(MaskedInput::class, ['mask' => Yii::$app->settings->get('reading.date_mask')])->widget(DatePicker::class, ['disabled' => $readonlyParents]); ?>
                             <?= $form->field($model, 'sert_code')->textInput(['maxlength' => true, 'disabled' => $readonlyParents]) ?>
-                            <?= $form->field($model,  'sert_country')->textInput(['maxlength' => true, 'disabled' => $readonlyParents]) ?>
-                            <?= $form->field($model,  'inn')->textInput(['maxlength' => true, 'disabled' => $readonlyParents])->hint('Введите ИНН, если Вы планируете в дальнейшем оформить налоговый вычет за обучение ребенка.') ?>
-                            <?php if(\artsoft\Art::isBackend()): ?>
-                                <?php if (!$model->isNewRecord) : ?>
-                                    <div class="form-group field-parents-attachment">
-                                        <div class="col-sm-3">
-                                            <label class="control-label" for="parents-attachment">Скан документа</label>
-                                        </div>
-                                        <div class="col-sm-9">
-                                            <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], 'pluginOptions' => ['theme' => 'explorer'], 'disabled' => $readonlyParents]) ?>
-                                        </div>
+                            <?= $form->field($model, 'sert_country')->textInput(['maxlength' => true, 'disabled' => $readonlyParents]) ?>
+                            <?= $form->field($model, 'inn')->textInput(['maxlength' => true, 'disabled' => $readonlyParents])->hint('Введите ИНН, если Вы планируете в дальнейшем оформить налоговый вычет за обучение ребенка.') ?>
+                            <?php if (\artsoft\Art::isBackend()): ?>
+                                <div class="form-group field-parents-attachment">
+                                    <div class="col-sm-3">
+                                        <label class="control-label" for="parents-attachment">Скан документа</label>
                                     </div>
-                                <?php endif; ?>
+                                    <div class="col-sm-9">
+                                        <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], 'pluginOptions' => ['theme' => 'explorer'], 'disabled' => $readonlyParents]) ?>
+                                    </div>
+                                </div>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -196,19 +194,19 @@ if(User::hasRole(['parents'])) {
                     </div>
                 <?php endif; ?>
                 <?php DynamicFormWidget::end(); ?>
-                </div>
             </div>
-        </div>
-        <div class="panel-footer">
-            <div class="form-group btn-group">
-                <?php if(\artsoft\Art::isBackend()): ?>
-                    <?= !$readonly ? \artsoft\helpers\ButtonHelper::submitButtons($model) : \artsoft\helpers\ButtonHelper::viewButtons($model); ?>
-                <?php elseif(User::hasRole(['parents'])):?>
-                    <?= \artsoft\helpers\ButtonHelper::saveButton();?>
-                <?php endif;?>
-            </div>
-            <?= \artsoft\widgets\InfoModel::widget(['model' => $model]); ?>
         </div>
     </div>
-    <?php ActiveForm::end(); ?>
+    <div class="panel-footer">
+        <div class="form-group btn-group">
+            <?php if (\artsoft\Art::isBackend()): ?>
+                <?= !$readonly ? \artsoft\helpers\ButtonHelper::submitButtons($model) : \artsoft\helpers\ButtonHelper::viewButtons($model); ?>
+            <?php elseif (User::hasRole(['parents'])): ?>
+                <?= \artsoft\helpers\ButtonHelper::saveButton(); ?>
+            <?php endif; ?>
+        </div>
+        <?= \artsoft\widgets\InfoModel::widget(['model' => $model]); ?>
+    </div>
+</div>
+<?php ActiveForm::end(); ?>
 </div>

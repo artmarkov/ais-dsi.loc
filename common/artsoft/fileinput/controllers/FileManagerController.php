@@ -37,6 +37,12 @@ class FileManagerController extends \artsoft\controllers\admin\BaseController
         }
         $post = Yii::$app->request->post();
 
+// оборона: '', 'null' и прочий мусор превращаем в null,
+// чтобы в БД не просочилась строка в integer-колонку
+        if (isset($post['FileManager']['item_id']) && !is_numeric($post['FileManager']['item_id'])) {
+            $post['FileManager']['item_id'] = null;
+        }
+
         $dir = FileManager::getAbsoluteDir() . DIRECTORY_SEPARATOR . FileManager::getFolder($post['FileManager']['class']);
 
         if (!file_exists($dir)) {
@@ -53,12 +59,13 @@ class FileManagerController extends \artsoft\controllers\admin\BaseController
                 $result = ['status' => false, 'message' => 'Error', 'error' => $model->getFirstError('file')];
             } else {
                 if ($file->saveAs($dir . DIRECTORY_SEPARATOR . $model->name)) {
-
-                    $result = ['status' => true, 'message' => 'Success', 'filename' => $model->name];
+                    $model->save();
+                    $result = ['status' => true, 'message' => 'Success', 'filename' => $model->name, 'id' => $model->id];
                 } else {
                     $result = ['status' => false, 'message' => 'Error', 'filename' => $model->name];
                 }
-                $model->save();
+// строку "$model->save();" после if/else — убрать
+
             }
         }
         return $result;

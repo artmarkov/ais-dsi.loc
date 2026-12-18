@@ -51,9 +51,9 @@ $readonly = (\artsoft\Art::isFrontend() && in_array($model->status_sign, [1, 2])
                     <?php endif; ?>
                     <div class="row">
                         <?php
-//                        if ($model->isNewRecord) { // открыл для смены статусов, чтобы работал Yii::$app->request->post()
-                            echo Html::activeHiddenInput($model, "studyplan_id");
-//                        }
+                        //                        if ($model->isNewRecord) { // открыл для смены статусов, чтобы работал Yii::$app->request->post()
+                        echo Html::activeHiddenInput($model, "studyplan_id");
+                        //                        }
                         ?>
                         <?= $form->field($model, 'schoolplan_id')->widget(\kartik\select2\Select2::class, [
                             'data' => \common\models\schoolplan\Schoolplan::getSchoolplanListForStudyplan($model->studyplan_id),
@@ -120,18 +120,18 @@ $readonly = (\artsoft\Art::isFrontend() && in_array($model->status_sign, [1, 2])
                         ?>
 
                         <?php
-                       /* $form->field($model, 'lesson_mark_id')->widget(\kartik\select2\Select2::class, [
-                            'data' => RefBook::find('lesson_mark')->getList(),
-                            'showToggleAll' => false,
-                            'options' => [
-                                'disabled' => $readonly,
-                                'placeholder' => Yii::t('art', 'Select...'),
-                                'multiple' => false,
-                            ],
-                            'pluginOptions' => [
-                                'allowClear' => true,
-                            ],
-                        ]);*/
+                        /* $form->field($model, 'lesson_mark_id')->widget(\kartik\select2\Select2::class, [
+                             'data' => RefBook::find('lesson_mark')->getList(),
+                             'showToggleAll' => false,
+                             'options' => [
+                                 'disabled' => $readonly,
+                                 'placeholder' => Yii::t('art', 'Select...'),
+                                 'multiple' => false,
+                             ],
+                             'pluginOptions' => [
+                                 'allowClear' => true,
+                             ],
+                         ]);*/
                         ?>
 
                         <?= $form->field($model, 'winner_id')->widget(\kartik\select2\Select2::class, [
@@ -150,18 +150,16 @@ $readonly = (\artsoft\Art::isFrontend() && in_array($model->status_sign, [1, 2])
                         ?>
                         <?= $form->field($model, 'resume')->textarea(['rows' => 3, 'maxlength' => true, 'disabled' => $readonly]) ?>
                     </div>
-                    <?php if (!$model->isNewRecord): ?>
-                        <div class="row">
-                            <div class="form-group">
-                                <div class="col-sm-3">
-                                    <label class="control-label">Загруженные материалы(сканы диплома, грамоты)</label>
-                                </div>
-                                <div class="col-sm-9">
-                                    <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], /*'pluginOptions' => ['theme' => 'explorer'],*/ 'disabled' => $readonly]) ?>
-                                </div>
+                    <div class="row">
+                        <div class="form-group">
+                            <div class="col-sm-3">
+                                <label class="control-label">Загруженные материалы(сканы диплома, грамоты)</label>
+                            </div>
+                            <div class="col-sm-9">
+                                <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], /*'pluginOptions' => ['theme' => 'explorer'],*/ 'disabled' => $readonly]) ?>
                             </div>
                         </div>
-                    <?php endif; ?>
+                    </div>
                     <hr>
                     <div class="row">
                         <?= $form->field($model, 'status_exe')->widget(\kartik\select2\Select2::class, [
@@ -177,36 +175,36 @@ $readonly = (\artsoft\Art::isFrontend() && in_array($model->status_sign, [1, 2])
                             ],
                         ]);
                         ?>
-                <?php if (Yii::$app->settings->get('mailing.schoolplan_perform_doc')): ?>
-                        <?= $form->field($model, 'status_sign')->widget(\kartik\select2\Select2::class, [
-                            'data' => \common\models\schoolplan\SchoolplanPerform::getStatusSignList(),
-                            'showToggleAll' => false,
-                            'options' => [
-                                'disabled' => true,
-                                'placeholder' => Yii::t('art', 'Select...'),
-                                'multiple' => false,
-                            ],
-                            'pluginOptions' => [
-                                'allowClear' => false,
-                            ],
+                        <?php if (Yii::$app->settings->get('mailing.schoolplan_perform_doc')): ?>
+                            <?= $form->field($model, 'status_sign')->widget(\kartik\select2\Select2::class, [
+                                'data' => \common\models\schoolplan\SchoolplanPerform::getStatusSignList(),
+                                'showToggleAll' => false,
+                                'options' => [
+                                    'disabled' => true,
+                                    'placeholder' => Yii::t('art', 'Select...'),
+                                    'multiple' => false,
+                                ],
+                                'pluginOptions' => [
+                                    'allowClear' => false,
+                                ],
 
-                        ]);
-                        ?>
+                            ]);
+                            ?>
 
-                        <?= $form->field($model, 'signer_id')->widget(\kartik\select2\Select2::class, [
-                            'data' => User::getUsersByIds(User::getUsersByRole('department,administrator')),
-                            'showToggleAll' => false,
-                            'options' => [
-                                'disabled' => $readonly,
-                                'placeholder' => Yii::t('art', 'Select...'),
-                                'multiple' => false,
-                            ],
-                            'pluginOptions' => [
-                                'allowClear' => false,
-                            ],
+                            <?= $form->field($model, 'signer_id')->widget(\kartik\select2\Select2::class, [
+                                'data' => User::getUsersByIds(User::getUsersByRole('department,administrator')),
+                                'showToggleAll' => false,
+                                'options' => [
+                                    'disabled' => $readonly,
+                                    'placeholder' => Yii::t('art', 'Select...'),
+                                    'multiple' => false,
+                                ],
+                                'pluginOptions' => [
+                                    'allowClear' => false,
+                                ],
 
-                        ]);
-                        ?>
+                            ]);
+                            ?>
                         <?php endif; ?>
                     </div>
                     <?php if (Yii::$app->settings->get('mailing.schoolplan_perform_doc') && !$model->isNewRecord): ?>

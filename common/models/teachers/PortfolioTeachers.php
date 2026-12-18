@@ -2,11 +2,8 @@
 
 namespace common\models\teachers;
 
-use artsoft\dbmanager\models\Db;
 use artsoft\helpers\ArtHelper;
 use common\models\schoolplan\SchoolplanPerform;
-use common\models\schoolplan\SchoolplanView;
-use yii\helpers\ArrayHelper;
 use Yii;
 use yii\db\Query;
 
@@ -24,8 +21,9 @@ class PortfolioTeachers
     {
         $timestamp = ArtHelper::getStudyYearParams($model_date->plan_year);
 
+        $time = time();
         $this->date_in = $timestamp['timestamp_in'];
-        $this->date_out = $timestamp['timestamp_out'];
+        $this->date_out = $time > $timestamp['timestamp_out'] ? $timestamp['timestamp_out'] : $time;
         $this->teachers_id = $teachers_id;
         //        echo '<pre>' . print_r($this->category_list, true) . '</pre>';
 //        die();
@@ -39,8 +37,9 @@ class PortfolioTeachers
     {
         $models =  (new Query())->from('portfolio_teachers_view')
             ->where(new \yii\db\Expression("{$this->teachers_id} = any (string_to_array(executors_list, ',')::int[])"))
-            ->andWhere(['between', 'datetime_in', $this->date_in, $this->date_out])
-            ->andWhere(['not in', 'category_id', [1,2,3,4,5,6,7,8,9]])
+            ->andWhere(['>=', 'datetime_in', $this->date_in])
+            ->andWhere(['<', 'datetime_out', $this->date_out])
+            ->andWhere(['not in', 'category_id', [2]])
             ->all();
 //        echo '<pre>' . print_r($models, true) . '</pre>';
 //        die();
@@ -49,7 +48,7 @@ class PortfolioTeachers
             'category_id' => Yii::t('art/guide', 'category_id'),
             'winner_id' => 'Звание/Диплом',
             'resume' => 'Результат',
-            'sect_name' => Yii::t('art/guide', 'Sect Name'),
+            'sect_name' => 'Группа/ученик',
             'subject' => Yii::t('art/guide', 'Subject'),
         ];
 

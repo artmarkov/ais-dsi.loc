@@ -132,7 +132,7 @@ class TeachersConsult
             $file->item_id = $modelDoc->id;
             $file->class = 'Document';
             $file->sort = 0;
-            $filename_new = Yii::getAlias('@frontend/') . "web/uploads/fileinput/document/" . $file->name;
+            $filename_new = FileManager::getAbsoluteDir() . DIRECTORY_SEPARATOR . FileManager::getFolder('Document') . DIRECTORY_SEPARATOR . $file->name;
             copy($this->template, $filename_new);
             $flag = $flag && $file->save(false);
 

@@ -26,8 +26,8 @@ $data = $model->getInvoicesData();
                         <?php if (\artsoft\Art::isBackend() || \artsoft\Art::isFrontend()): ?>
                     <div class="col-md-4">
                             <?php echo Text::widget([
-                                'outputDir' => '@webroot/upload/qrcode',
-                                'outputDirWeb' => '@web/upload/qrcode',
+                                'outputDir'    => '@common/uploads/qrcode',
+                                'outputDirWeb' => \yii\helpers\Url::to('/', 'https') . 'common/uploads/qrcode',
                                 'ecLevel' => QRcode::QR_ECLEVEL_L,
                                 'text' => $model->getQrContent($data),
                                 'size' => 2,

@@ -3,6 +3,11 @@ Options -Indexes
 # follow symbolic links
 Options FollowSymlinks
 RewriteEngine on
+# существующие файлы — отдавать напрямую, не гонять в Yii
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+# Let's Encrypt: не переписывать челленджи ACME
+RewriteRule ^\.well-known/acme-challenge/ - [L]
 
 RewriteCond %{REQUEST_URI} ^/admin/$
 RewriteRule ^(admin)/$ /$1 [R=301,L]

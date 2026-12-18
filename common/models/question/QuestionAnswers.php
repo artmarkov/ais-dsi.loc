@@ -542,8 +542,8 @@ class QuestionAnswers extends DynamicModel
         $data_qr[] = [
             'rank' => 'qr',
             'qr_code' => Link::widget([
-                'outputDir' => '@runtime/qrcode',
-                'outputDirWeb' => '@runtime/qrcode',
+                'outputDir'    => '@common/uploads/qrcode',
+                'outputDirWeb' => \yii\helpers\Url::to('/', 'https') . 'common/uploads/qrcode',
                 'ecLevel' => QRcode::QR_ECLEVEL_L,
                 'text' => $link,
                 'size' => 3

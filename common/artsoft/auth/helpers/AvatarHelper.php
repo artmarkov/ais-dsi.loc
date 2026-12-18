@@ -17,13 +17,17 @@ class AvatarHelper
      */
     public static function saveAvatar($image)
     {
-        $uploadPath = 'uploads/avatar';
+        // физическое место: файлы теперь живут в common/uploads
+        $physicalPath = Yii::getAlias('@common/uploads/avatar');
+        // URL-префикс — прежний, чтобы не ломать формат, который уже хранится в users.avatar
+        $urlPath = '/uploads/avatar';
+
         $extension = '.' . $image->extension;
         $fileName = 'avatar_' . Yii::$app->user->identity->id . '_' . time();
-        $sourceFile = $uploadPath . '/' . $fileName . $extension;
+        $sourceFile = $physicalPath . '/' . $fileName . $extension;
 
-        if (!file_exists($uploadPath)) {
-            mkdir($uploadPath, 0777, true);
+        if (!is_dir($physicalPath)) {
+            FileHelper::createDirectory($physicalPath, 0775, true);
         }
 
         $image->saveAs($sourceFile);
@@ -34,18 +38,20 @@ class AvatarHelper
             'medium ' => 96,
             'large' => 144,
         ];
-        $avatars['orig'] = "/$sourceFile";
+        $avatars['orig'] = "$urlPath/$fileName$extension";
         foreach ($sizes as $alias => $size) {
-            $avatarUrl = "$uploadPath/$fileName-{$size}x{$size}$extension";
-            Imagine::thumbnail($sourceFile, $size, $size)->save($avatarUrl);
-            $avatars[$alias] = "/$avatarUrl";
+            $thumbFile = "$physicalPath/$fileName-{$size}x{$size}$extension";
+            Imagine::thumbnail($sourceFile, $size, $size)->save($thumbFile);
+            $avatars[$alias] = "$urlPath/" . basename($thumbFile);
         }
+
         Yii::$app->user->identity->removeAvatar(); // удаляем старую аватарку
         Yii::$app->user->identity->setAvatars($avatars);
-        UsersCard::setSigurPhoto($sourceFile);
+//        UsersCard::setSigurPhoto($sourceFile);
 
         return $avatars;
     }
+
 
     public static function deleteAvatar($avatar)
     {

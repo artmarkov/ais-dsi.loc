@@ -53,19 +53,19 @@ $readonly = false;
                     ?>
                 </div>
             </div>
-            <?php if (!$model->isNewRecord) : ?>
-                <div class="panel panel-default">
-                    <div class="panel-heading">
-                        Материалы конкурсной работы
-                    </div>
-                    <div class="panel-body">
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], 'disabled' => false]) ?>
-                            </div>
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    Материалы конкурсной работы
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], 'disabled' => false]) ?>
                         </div>
                     </div>
                 </div>
+            </div>
+            <?php if (!$model->isNewRecord) : ?>
 
                 <?= isset($data) ? $this->render('@backend/views/concourse/concourse-answers/index', compact(['data'])) : null; ?>
 

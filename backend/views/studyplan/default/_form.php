@@ -524,7 +524,7 @@ JS
                                 <?php if (!$model->isNewRecord): ?>
                                     <?= Html::submitButton('<i class="fa fa-file-word-o" aria-hidden="true"></i> Скачать договор', ['class' => 'btn btn-sm btn-primary', 'name' => 'submitAction', 'value' => 'doc_contract']); ?>
                                     <?php if ($model->subject_form_id != 1001): ?>
-                                    <?= Html::submitButton('<i class="fa fa-file-word-o" aria-hidden="true"></i> Скачать доп.соглашение', ['class' => 'btn btn-sm btn-primary', 'name' => 'submitAction', 'value' => 'doc_contract_free_add']); ?>
+                                        <?= Html::submitButton('<i class="fa fa-file-word-o" aria-hidden="true"></i> Скачать доп.соглашение', ['class' => 'btn btn-sm btn-primary', 'name' => 'submitAction', 'value' => 'doc_contract_free_add']); ?>
                                     <?php endif; ?>
                                     <?php if ($model->isAdditionalContract()): ?>
                                         <?= Html::submitButton('<i class="fa fa-file-word-o" aria-hidden="true"></i> Скачать дополнительный договор', ['class' => 'btn btn-sm btn-default', 'name' => 'submitAction', 'value' => 'doc_contract_add']); ?>
@@ -540,30 +540,28 @@ JS
                         </div>
                     </div>
                 <?php endif; ?>
-                <?php if (!$model->isNewRecord): ?>
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="panel panel-default">
-                                <div class="panel-heading">
-                                    Документы на печать
-                                </div>
-                                <div class="panel-body">
-                                    <div class="row">
-                                        <div class="col-sm-12">
-                                            <?= \yii\bootstrap\Alert::widget([
-                                                'body' => '<i class="fa fa-info"></i> Максимальный размер файла: 5 Mb',
-                                                'options' => ['class' => 'alert-info'],
-                                            ]);
-                                            ?>
-                                            <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], /*'pluginOptions' => ['theme' => 'explorer'],*/
-                                                'disabled' => $readonly]) ?>
-                                        </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">
+                                Документы на печать
+                            </div>
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <?= \yii\bootstrap\Alert::widget([
+                                            'body' => '<i class="fa fa-info"></i> Максимальный размер файла: 5 Mb',
+                                            'options' => ['class' => 'alert-info'],
+                                        ]);
+                                        ?>
+                                        <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], /*'pluginOptions' => ['theme' => 'explorer'],*/
+                                            'disabled' => $readonly]) ?>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                <?php endif; ?>
+                </div>
                 <hr>
             <?php endif; ?>
         </div>

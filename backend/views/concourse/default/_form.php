@@ -33,11 +33,11 @@ $this->registerJs($js, \yii\web\View::POS_LOAD);
 
 <div class="concourse-form">
 
-    <?php 
+    <?php
     $form = ActiveForm::begin([
-            'id' => 'concourse-form',
-            'validateOnBlur' => false,
-        ])
+        'id' => 'concourse-form',
+        'validateOnBlur' => false,
+    ])
     ?>
 
     <div class="panel">
@@ -55,21 +55,21 @@ $this->registerJs($js, \yii\web\View::POS_LOAD);
                         'language' => 'ru',
 
                     ]); ?>
-<!--                    = $form->field($model->loadDefaultValues(), 'author_id')->widget(\kartik\select2\Select2::class, [-->
-<!--                        'data' => User::getUsersListByCategory(['teachers', 'employees']),-->
-<!--                        'showToggleAll' => false,-->
-<!--                        'options' => [-->
-<!--                            'disabled' => $readonly,-->
-<!--                            //'value' => $model->author_id,-->
-<!--                            'placeholder' => Yii::t('art/guide', 'Select Authors...'),-->
-<!--                            'multiple' => false,-->
-<!--                        ],-->
-<!--                        'pluginOptions' => [-->
-<!--                            'allowClear' => false,-->
-<!--                            //'minimumInputLength' => 3,-->
-<!--                        ],-->
-<!---->
-<!--                    ])->hint('Укажите автора формы.');-->
+                    <!--                    = $form->field($model->loadDefaultValues(), 'author_id')->widget(\kartik\select2\Select2::class, [-->
+                    <!--                        'data' => User::getUsersListByCategory(['teachers', 'employees']),-->
+                    <!--                        'showToggleAll' => false,-->
+                    <!--                        'options' => [-->
+                    <!--                            'disabled' => $readonly,-->
+                    <!--                            //'value' => $model->author_id,-->
+                    <!--                            'placeholder' => Yii::t('art/guide', 'Select Authors...'),-->
+                    <!--                            'multiple' => false,-->
+                    <!--                        ],-->
+                    <!--                        'pluginOptions' => [-->
+                    <!--                            'allowClear' => false,-->
+                    <!--                            //'minimumInputLength' => 3,-->
+                    <!--                        ],-->
+                    <!---->
+                    <!--                    ])->hint('Укажите автора формы.');-->
 
                     <?= $form->field($model->loadDefaultValues(), 'vid_id')->radioList(Concourse::getVidList()) ?>
                     <?= $form->field($model, 'authors_ban_flag')->checkbox() ?>
@@ -94,30 +94,28 @@ $this->registerJs($js, \yii\web\View::POS_LOAD);
                     <?= $form->field($model, 'status')->dropDownList(Concourse::getStatusList(), ['disabled' => $readonly]) ?>
                 </div>
             </div>
-            <?php if (!$model->isNewRecord) : ?>
-                <div class="panel panel-default">
-                    <div class="panel-heading">
-                        Загруженные материалы
-                    </div>
-                    <div class="panel-body">
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], 'disabled' => false]) ?>
-                            </div>
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    Загруженные материалы
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], 'disabled' => false]) ?>
                         </div>
                     </div>
                 </div>
-            <?php endif; ?>
             </div>
-        </div>
-        <div class="panel-footer">
-            <div class="form-group btn-group">
-                <?=  \artsoft\helpers\ButtonHelper::submitButtons($model) ?>
-            </div>
-            <?=  \artsoft\widgets\InfoModel::widget(['model' => $model]); ?>
         </div>
     </div>
+    <div class="panel-footer">
+        <div class="form-group btn-group">
+            <?= \artsoft\helpers\ButtonHelper::submitButtons($model) ?>
+        </div>
+        <?= \artsoft\widgets\InfoModel::widget(['model' => $model]); ?>
+    </div>
+</div>
 
-    <?php  ActiveForm::end(); ?>
+<?php ActiveForm::end(); ?>
 
 </div>

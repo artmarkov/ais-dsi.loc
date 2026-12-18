@@ -84,8 +84,11 @@ class FileManager extends ActiveRecord implements OwnerAccess {
             [['created_at'], 'safe'],
             [['item_id', 'sort', 'size'], 'integer'],
             ['sort', 'default', 'value' => function($model) {
-                $count = FileManager::find()->andWhere(['class' => $model->class, 'item_id' => $model->item_id])->count();
-                return ($count > 0) ? $count++ : 0;
+                $count = FileManager::find()
+                    ->andWhere(['class' => $model->class])
+                    ->andWhere(['item_id' => $model->item_id === null ? null : (int)$model->item_id])
+                    ->count();
+                return $count; // заодно честно: постинкремент $count++ возвращал старое значение
             }],
             [['type', 'filetype'], 'safe'],
             [['orig_name', 'name', 'class', 'alt'], 'string', 'max' => 256],
@@ -171,12 +174,26 @@ class FileManager extends ActiveRecord implements OwnerAccess {
     public function getRoutes(){
         return "{$this::getAbsoluteDir()}/{$this::getFolder($this->class)}/{$this->name}";
     }
-    
+    public static function getWebUrl(){
+        return Yii::$app->getModule('fileinput')->webPath;
+    }
+
+    public function getFileUrl() {
+        $uploadDir = Url::to('/', 'https') . $this->getWebUrl();
+
+        if ($this->name && file_exists($this->getRoutes())) {
+            $path = "{$uploadDir}/{$this::getFolder($this->class)}/{$this->name}";
+        } else {
+            $path = "{$uploadDir}/_errors/nofile.png";
+        }
+        return $path;
+    }
+
     /**
-     * 
+     *
      * @return string
      */
-    public function getFileUrl() {
+   /* public function getFileUrl() {
 
         $uploadDir = Url::to('/', 'https') . $this->getUploadDir();
 
@@ -186,7 +203,7 @@ class FileManager extends ActiveRecord implements OwnerAccess {
             $path = "{$uploadDir}/_errors/nofile.png";
         }
         return $path;
-    }
+    }*/
     /**
      *
      * @inheritdoc

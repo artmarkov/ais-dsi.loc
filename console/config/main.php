@@ -41,7 +41,7 @@ return [
             'targets' => [
                 [
                     'class' => 'yii\log\FileTarget',
-                    'levels' => ['error', 'warning'],
+                    'levels' => ['info', 'error', 'warning'],
                 ],
             ],
         ],
@@ -60,6 +60,12 @@ return [
         'treemanager' =>  [
             'class' => '\kartik\tree\Module',
             // other module settings, refer detailed documentation
+        ],
+        'fileinput' => [
+            'class' => 'artsoft\fileinput\FileInputModule',
+            'basePath' => '@common/',
+            'uploadPath' => 'uploads/fileinput',
+            'webPath' => 'common/uploads/fileinput'
         ],
     ],
     'params' => $params,

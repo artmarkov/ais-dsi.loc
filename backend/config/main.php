@@ -36,6 +36,9 @@ $config =  [
         ],
         'fileinput' => [
             'class' => 'artsoft\fileinput\FileInputModule',
+            'basePath' => '@common/',
+            'uploadPath' => 'uploads/fileinput',
+            'webPath' => 'common/uploads/fileinput'
         ],
         'treemanager' =>  [
             'class' => '\kartik\tree\Module',

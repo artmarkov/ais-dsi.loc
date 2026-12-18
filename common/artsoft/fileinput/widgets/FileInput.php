@@ -27,6 +27,25 @@ class FileInput extends \yii\base\Widget
 
     private $rawWidgetHtml;
 
+    public function init()
+    {
+        parent::init();
+
+        // поддержка и name-based, и model-based вызовов
+        if (method_exists($this, 'hasModel')) {
+            $hasModel = $this->hasModel();
+        } else {
+            $hasModel = !empty($this->model); // если у виджета есть свойство model
+        }
+
+        if (!$hasModel) {
+            return;
+        }
+        if ($this->model->hasMethod('getFileManagerBindId')) {
+            echo \yii\helpers\Html::hiddenInput('FileManagerBind', $this->model->getFileManagerBindId());
+        }
+    }
+
     public function run()
     {
         if (!isset($this->model)) {
@@ -34,13 +53,19 @@ class FileInput extends \yii\base\Widget
         }
 
         if (!isset($this->id)) {
-            $this->id = $this->model->id;
+            if ($this->model->hasMethod('getFileManagerBindId')) {
+                $this->id = $this->model->getFileManagerBindId(); // токен для новых, id для сохранённых
+            } else {
+                throw new \yii\base\InvalidConfigException(
+                    'FileInput widget requires a model with FileManagerBehavior.'
+                );
+            }
         }
 
         $this->buildWidget();
-
         return $this->getWidgetHtml();
     }
+
 
     private function buildWidget()
     {
@@ -57,7 +82,7 @@ class FileInput extends \yii\base\Widget
                 'showPreview' => true,
                 'showUpload' => true,
                 'showRemove' => false,
-                'uploadAsync' => false,
+                'uploadAsync' => true,
                 'dropZoneEnabled' => true,
                 'showCancel' => true,
                 'browseOnZoneClick' => false,
@@ -122,6 +147,17 @@ class FileInput extends \yii\base\Widget
                 'filebatchselected' => new \yii\web\JsExpression('function(event, files) {                                               
                                                   $("#' . $this->id . '").fileinput("upload");
                                             }'),
+                'fileuploaded' => new \yii\web\JsExpression('function(event, data, previewId){
+                                                $(this).data("fm-" + previewId, data.response.id);
+                                            }'),
+                                                            'filesuccessremove' => new \yii\web\JsExpression('function(event, previewId){
+                                                var fmId = $(this).data("fm-" + previewId);
+                                                if (fmId) {
+                                                    $.post("' . Url::toRoute(["/fileinput/file-manager/delete-file"], "https") . '", {key: fmId});
+                                                    $(this).removeData("fm-" + previewId);
+                                                }
+                                            }'),
+
             ], $this->pluginEvents),
         ]);
     }
