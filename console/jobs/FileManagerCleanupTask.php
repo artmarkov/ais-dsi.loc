@@ -19,10 +19,10 @@ class FileManagerCleanupTask extends \yii\base\BaseObject implements \yii\queue\
 {
     /**
      * Сколько секунд держать сироту перед удалением.
-     * По умолчанию 7 дней — страховка от несохранённых открытых форм.
+     * По умолчанию 1 день — страховка от несохранённых открытых форм.
      * @var int
      */
-    public $gracePeriod = 604800;
+    public $gracePeriod = 86400;
 
     /**
      * Только логировать кандидатов, ничего не удалять.
@@ -103,12 +103,12 @@ class FileManagerCleanupTask extends \yii\base\BaseObject implements \yii\queue\
         foreach ($candidates as $file => $mtime) {
             Yii::info("{$mode} - {$file} (mtime " . date('Y-m-d H:i', $mtime) . ')', 'file-cleanup');
             if (!$this->dryRun) {
-                $quarantine = Yii::getAlias('@common/runtime/uploads-quarantine/' . date('Ymd'));
+               /* $quarantine = Yii::getAlias('@common/runtime/uploads-quarantine/' . date('Ymd'));
                 if (!is_dir($quarantine)) {
                     FileHelper::createDirectory($quarantine, 0775, true);
                 }
-                @rename($file, $quarantine . '/' . basename($file));
-               // @unlink($file);
+                @rename($file, $quarantine . '/' . basename($file));*/
+                @unlink($file);
             }
         }
 
