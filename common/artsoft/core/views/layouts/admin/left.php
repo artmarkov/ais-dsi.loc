@@ -113,6 +113,15 @@ use artsoft\widgets\Nav;
                 ],
             ],
             [
+                'label' => 'Инструменты админа',
+                'icon' => 'fa fa-wrench',
+                'url' => '#',
+                'items' => [
+                    ['label' => 'Восстановление записей', 'icon' => 'fa fa-minus', 'url' => ['/admintools/default/index']],
+                    ['label' => 'Дубликаты записей', 'icon' => 'fa fa-minus', 'url' => ['/admintools/merge/index']],
+                ],
+            ],
+            [
                 'label' => 'Администрирование',
                 'icon' => 'fa fa-cogs',
                 'url' => '#',

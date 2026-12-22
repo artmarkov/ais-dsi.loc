@@ -19,10 +19,10 @@ class FileManagerCleanupTask extends \yii\base\BaseObject implements \yii\queue\
 {
     /**
      * Сколько секунд держать сироту перед удалением.
-     * По умолчанию 1 день — страховка от несохранённых открытых форм.
+     * По умолчанию 30 дней — страховка от несохранённых открытых форм.
      * @var int
      */
-    public $gracePeriod = 86400;
+    public $gracePeriod = 2592000;
 
     /**
      * Только логировать кандидатов, ничего не удалять.

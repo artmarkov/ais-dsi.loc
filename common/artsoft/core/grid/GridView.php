@@ -7,6 +7,12 @@ use yii\helpers\ArrayHelper;
 
 class GridView extends \kartik\grid\GridView
 {
+    /**
+     * Единственное отличие от исходного класса: контейнер с локальной
+     * прокруткой, чтобы широкая таблица не растягивала страницу.
+     */
+    public $containerOptions = ['class' => 'kv-grid-wrapper grid-scroll'];
+
     public $pjax = true;
     public $responsive = true;
     public $responsiveWrap = false;
@@ -93,5 +99,21 @@ HTML;
         $pager['view'] = $this->getView();
 
         return $class::widget($pager);
+    }
+
+    public function init()
+    {
+        $this->getView()->registerCss(<<<CSS
+/* Вертикальной прокрутки внутри таблицы нет:
+   таблица тянется вниз целиком, скроллится только по горизонтали */
+.kv-grid-wrapper,
+.kv-grid-container {
+    overflow-y: hidden !important;
+    height: auto !important;
+    max-height: none !important;
+}
+CSS, [], 'art-grid-scroll');
+
+        parent::init();
     }
 }

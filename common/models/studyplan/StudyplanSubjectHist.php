@@ -54,12 +54,14 @@ class StudyplanSubjectHist extends StudyplanSubject
         return Yii::$app->cache->getOrSet('studyplan_subject_pass', function ($date_out) {
             try {
                 return \Yii::$app->getDb()->createCommand('
-            select id
-            from studyplan_subject_hist h
-            where updated_at <= :date_out
-            and status = 0
-            and version = (select MAX(version) from studyplan_subject_hist where id = h.id and updated_at <= :date_out)
-            and op != \'D\'
+            SELECT id
+                    FROM (
+                        SELECT DISTINCT ON (id) id, status, op
+                        FROM studyplan_subject_hist
+                        WHERE updated_at <= :date_out
+                        ORDER BY id, version DESC, updated_at DESC
+                    ) t
+                    WHERE status = 0 AND op <> \'D\'
             ',
                     [
                         'date_out' => $date_out,

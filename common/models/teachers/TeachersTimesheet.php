@@ -153,6 +153,7 @@ class TeachersTimesheet
             ->andWhere(['between', 'datetime_in', $this->timestamp_in, $this->timestamp_out])
             ->andWhere(['subject_type_id' => $this->subject_type_id])
             ->andWhere(['not in', 'studyplan_subject_id', $this->studyplanSubjectsPass])
+            ->andWhere(['status' => Studyplan::STATUS_ACTIVE])
             ->orderBy('datetime_in')
             ->all();
         foreach ($models as $item => $data) {

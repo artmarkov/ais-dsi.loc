@@ -17,7 +17,7 @@ use yii\helpers\ArrayHelper;
 
 $teachers_list = RefBook::find('teachers_fio')->getList();
 $studyplanSubjectIds = ArrayHelper::getColumn(ArrayHelper::toArray($dataProvider->models), 'studyplan_subject_id');
-$studyplan_subject_list = RefBook::find('subject_memo_4')->getList($studyplanSubjectIds);
+$studyplan_subject_list = $studyplanSubjectIds ? RefBook::find('subject_memo_4')->getList($studyplanSubjectIds) : [];
 ?>
 <div class="schoolplan-perform-index">
     <div class="panel">

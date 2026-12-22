@@ -25,7 +25,24 @@ class BaseMigration extends Migration
     protected function createHistTrigger($tableName, $columns)
     {
         $histTableName = $tableName . self::HIST_SUFFIX;
-        $columnCommaList = implode(', ', array_keys($columns));
+        $colNames = array_keys($columns);
+        $columnCommaList = implode(', ', $colNames);
+
+        // DELETE: время удаления и автор — не из OLD, а в момент операции
+        $deleteSelect = [];
+        foreach ($colNames as $col) {
+            if ($col === 'updated_at') {
+                // в _hist пишем реальный момент удаления, а не последнего обновления строки
+                $deleteSelect[] = 'EXTRACT(EPOCH FROM now())::bigint AS updated_at';
+            } elseif ($col === 'updated_by') {
+                // исполнитель операции не известен триггеру — оставляем честный NULL
+                $deleteSelect[] = 'NULL AS updated_by';
+            } else {
+                $deleteSelect[] = "OLD.{$col}";
+            }
+        }
+        $deleteSelectSql = implode(', ', $deleteSelect);
+
         $funcSql = <<< SQL
 CREATE OR REPLACE FUNCTION hist_{$tableName}()
   RETURNS trigger AS
@@ -34,7 +51,7 @@ CREATE OR REPLACE FUNCTION hist_{$tableName}()
         IF (TG_OP = 'DELETE') THEN
             INSERT INTO {$histTableName}
             (op, {$columnCommaList})
-            SELECT 'D' op, OLD.*;
+            SELECT 'D' op, {$deleteSelectSql};
             RETURN OLD;
         ELSIF (TG_OP = 'UPDATE') THEN
             INSERT INTO {$histTableName}
