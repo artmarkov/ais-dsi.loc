@@ -4,7 +4,7 @@ use artsoft\grid\GridView;
 use yii\widgets\Pjax;
 use backend\models\admintools\StudentMergeService;
 
-$this->title = 'Дубли учеников';
+$this->title = 'Дубликаты записей учеников';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="merge-index">

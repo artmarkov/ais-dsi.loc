@@ -5,6 +5,8 @@ namespace backend\models\admintools;
 use artsoft\models\User;
 use common\models\entrant\Entrant;
 use common\models\guidesys\UserRelation;
+use common\models\students\Student;
+use common\models\user\UserCommon;
 use Yii;
 use yii\data\ActiveDataProvider;
 use yii\db\Expression;
@@ -64,6 +66,7 @@ class StudentMergeService
     JOIN user_common uc ON uc.id = s.user_common_id
     WHERE coalesce(btrim(uc.last_name), '') <> ''
       AND uc.birth_date IS NOT NULL
+      AND uc.birth_date > 0
     GROUP BY 1, 2, 3
     HAVING count(*) > 1
 ";
@@ -116,8 +119,8 @@ class StudentMergeService
             JOIN user_common uc ON uc.id = s.user_common_id
             WHERE s.id = :id
         ", [':id' => $studentId])->queryOne();
-            if (!$row || !trim((string)$row['key1']) || $row['key2'] === null) {
-                return null; // нет фамилии или даты — по такому ключу не ищем
+            if (!$row || !trim((string)$row['key1']) || empty($row['key2'])) {
+                return null; // нет фамилии или даты (NULL или 0) — по такому ключу не ищем
             }
             $ids = (new Query())
                 ->select('s.id')->from(['s' => 'students'])
@@ -232,7 +235,6 @@ class StudentMergeService
      *                         зависимости мастера сохраняются всегда, не отмеченные — удаляются
      */
 
-
     public static function merge(int $masterId, array $ids, array $fields, array $keepDeps): array
     {
         $ids = array_map('intval', $ids);
@@ -327,12 +329,15 @@ class StudentMergeService
             $losers = array_values(array_diff($ids, [$masterId]));
             $masterUc = (int)(new Query())->select('user_common_id')->from('students')
                 ->where(['id' => $masterId])->scalar();
+            if ($masterUc === 0) {
+                throw new \RuntimeException('У мастера не заполнен профиль user_common — слияние профилей невозможно.');
+            }
             $ucIds = array_map('intval', (new Query())
                 ->select('user_common_id')->from('students')
                 ->where(['id' => $losers])->column());
-            $ucIds = array_values(array_unique(array_diff($ucIds, [$masterUc])));
+            $ucIds = array_values(array_unique(array_diff($ucIds, [$masterUc, 0])));
 
-            // свежее время/автор: триггер истории при DELETE скопирует OLD.updated_at
+            // свежее время/автор: триггер истории при DELETE скопирует OLD.updated_at/OLD.updated_by
             $db->createCommand()->update('students', [
                 'updated_at' => time(),
                 'updated_by' => Yii::$app->user->id,
@@ -384,7 +389,23 @@ class StudentMergeService
                 $db->createCommand()->delete('user_common', ['id' => $ucIds])->execute();
 
                 $dropUsers = array_values(array_diff(array_unique(array_values($userIds)), [$keepUser]));
+
+                // учётку, на которую смотрит живой профиль вне участников слияния, не трогаем
                 if ($dropUsers) {
+                    $busyUsers = array_map('intval', (new Query())
+                        ->select('user_id')
+                        ->from('user_common')
+                        ->where(['user_id' => $dropUsers])
+                        ->andWhere(['not', ['id' => array_merge([$masterUc], $ucIds)]])
+                        ->column());
+                    $dropUsers = array_values(array_diff($dropUsers, $busyUsers));
+                }
+
+                if ($dropUsers) {
+                    // сначала назначения ролей (FK из auth_assignment в users)
+                    Yii::$app->db->createCommand()
+                        ->delete('auth_assignment', ['user_id' => array_map('strval', $dropUsers)])
+                        ->execute();
                     $db->createCommand()->delete('users', ['id' => $dropUsers])->execute();
                 }
             }
@@ -396,6 +417,7 @@ class StudentMergeService
             throw $e;
         }
     }
+
 
     /** Строковый ключ записи по колонкам дедупликации */
     protected static function depKey(array $row, array $keyCols): string
@@ -441,8 +463,7 @@ class StudentMergeService
                 }
                 $status = $row['status'] ?? null;
                 if ($status !== null && $status !== '') {
-                    $list = Entrant::getStatusList();
-                    $label .= ', статус: ' . ($list[(int)$status] ?? $status);
+                    $label .= ', статус: ' . (Entrant::getStatusValue((int)$status) ?? $status);
                 }
                 return $label . ', ' . self::depDate($row);
 
@@ -498,7 +519,15 @@ class StudentMergeService
         switch ($col) {
             case 'birth_date':
             case 'sert_date':
-                return $value ? Yii::$app->formatter->asDate($value, 'php:d.m.Y') : '—';
+                return $value ? Yii::$app->formatter->asDate($value, 'php:d.m.Y') : '';
+            case 'gender':
+                return $value ? UserCommon::getGenderValue($value) : '';
+            case 'sert_name':
+                return $value ? Student::getDocumentValue($value) : '';
+            case 'user_category':
+                return $value ? UserCommon::getUserCategoryValue($value) : '';
+            case 'status':
+                return $value ? Student::getStatusValue($value) : '';
             default:
                 return $value;
         }
@@ -526,7 +555,7 @@ class StudentMergeService
         }
 
         $rows = (new Query())
-            ->select(['uc.last_name', 'uc.first_name', 'uc.middle_name'])
+            ->select(['uc.last_name', 'uc.first_name'])
             ->from(['s' => 'students'])
             ->innerJoin(['uc' => 'user_common'], 'uc.id = s.user_common_id')
             ->where(['s.id' => $ids])
@@ -535,16 +564,31 @@ class StudentMergeService
         $names = [];
         foreach ($rows as $r) {
             $names[] = self::normName($r['last_name'])
-                . ' ' . self::normName($r['first_name'])
-                . ' ' . self::normName($r['middle_name']);
+                . ' ' . self::normName($r['first_name']);
         }
         $unique = array_values(array_unique($names));
         if (count($unique) < 2) {
             return [];
         }
 
-        return ['Внимание: у дублей разные имена (' . implode(' / ', $unique)
+        $warnings = ['Внимание: у дублей разные имена (' . implode(' / ', $unique)
             . '). Возможно, это родственники или ошибочно введённое свидетельство, а не один ученик. '
             . 'Перед объединением сверьте данные вручную.'];
+
+        // одинаковый сертификат у всех при разных именах — скорее всего, номер скопирован по ошибке
+        $serts = (new Query())
+            ->select(["distinct btrim(sert_series || ' ' || sert_num)"])
+            ->from('students')
+            ->where(['id' => $ids])
+            ->andWhere(['<>', 'sert_num', ''])
+            ->andWhere(['<>', 'sert_series', ''])
+            ->column();
+        if (count($serts) === 1) {
+            $warnings[] = 'При этом серия и номер свидетельства совпадают у всех записей группы. '
+                . 'Вероятно, номер ошибочно перенесён из другой записи — проверьте документы, прежде чем объединять.';
+        }
+
+        return $warnings;
     }
+
 }

@@ -2,14 +2,21 @@
 
 use yii\helpers\Html;
 use yii\helpers\Json;
+use backend\models\admintools\StudentMergeService;
 
 $titles = [
     'user_common' => 'Общие данные пользователя',
-    'users' => 'Учётные записи',
     'entrant' => 'Поступающий',
     'students' => 'Ученик',
     'parents' => 'Родители',
     'parents_dependencies' => 'Связи родителей',
+];
+$labelMaps = [
+    'students'    => (new \common\models\students\Student())->attributeLabels(),
+    'user_common' => (new \common\models\user\UserCommon())->attributeLabels(),
+    'entrant' => (new \common\models\entrant\Entrant())->attributeLabels(),
+    'parents' => (new \common\models\parents\Parents())->attributeLabels(),
+    'parents_dependencies' => (new \common\models\students\StudentDependence())->attributeLabels(),
 ];
 ?>
 <div class="students-restore-view">
@@ -45,13 +52,30 @@ $titles = [
                         <?php if (!$tableRows): ?>
                             <p class="text-muted">Записей в истории нет.</p>
                         <?php else: ?>
+                            <?php
+                            $labels = $labelMaps[$table] ?? [];
+                            ?>
                             <?php foreach ($tableRows as $pk => $payload): ?>
+                                <?php
+                                // порядок полей — как в модели; чего нет в attributeLabels, прижимаем в конец
+                                $ordered = [];
+                                foreach ($labels as $col => $label) {
+                                    if (array_key_exists($col, $payload)) {
+                                        $ordered[$col] = $payload[$col];
+                                    }
+                                }
+                                foreach ($payload as $col => $val) {
+                                    if (!isset($ordered[$col])) {
+                                        $ordered[$col] = $val;
+                                    }
+                                }
+                                ?>
                                 <table class="table table-bordered table-condensed">
-                                    <caption class="text-left"><strong><?= Html::encode($table) ?> #<?= Html::encode($pk) ?></strong></caption>
-                                    <?php foreach ($payload as $col => $val): ?>
+                                    <caption class="text-left"><strong><?= Html::encode($titles[$table] ?? $table) ?> #<?= Html::encode($pk) ?></strong></caption>
+                                    <?php foreach ($ordered as $col => $val): ?>
                                         <tr>
-                                            <th width="30%"><?= Html::encode($col) ?></th>
-                                            <td><code><?= Html::encode(is_array($val) ? Json::encode($val) : $val) ?></code></td>
+                                            <th width="30%"><?= Html::encode($labels[$col] ?? $col) ?></th>
+                                            <td><code><?= Html::encode(is_array($val) ? Json::encode($val) : \backend\models\admintools\StudentRestoreService::displayValue($col, $val)) ?></code></td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </table>
@@ -60,8 +84,6 @@ $titles = [
                     </div>
                 </div>
             <?php endforeach; ?>
-
-
 
         </div>
         <div class="panel-footer">

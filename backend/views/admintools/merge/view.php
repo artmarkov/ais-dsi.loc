@@ -2,9 +2,10 @@
 
 use yii\helpers\Html;
 use backend\models\admintools\StudentMergeService;
+use artsoft\widgets\ActiveForm;
 
 $this->title = 'Объединение дублей учеников';
-$this->params['breadcrumbs'][] = ['label' => 'Дубли учеников', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Дубликаты записей учеников', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 
 $titles = [
@@ -25,7 +26,7 @@ $labelMaps = [
     <div class="panel">
         <div class="panel-heading"><?= $this->title ?></div>
         <div class="panel-body">
-            <?php $form = \yii\widgets\ActiveForm::begin([
+            <?php $form = ActiveForm::begin([
                 'action' => ['merge'],
                 'options' => ['data' => ['confirm' => 'Объединить дубли? Неотмеченные зависимости будут удалены безвозвратно.']],
             ]) ?>
@@ -57,7 +58,6 @@ $labelMaps = [
 
             <?php foreach (['students', 'user_common'] as $table): ?>
                 <?php
-//                echo '<pre>' . print_r($data, true) . '</pre>'; die();
                 // собираем варианты значений по каждому полю
                 $fields = [];
                 foreach ($data[$table] as $sid => $row) {
@@ -136,7 +136,7 @@ $labelMaps = [
                                 <label style="display:block;">
                                     <?= Html::checkbox("keep[{$table}][]", true, ['value' => $depId, 'uncheck' => null]) ?>
                                     <?= Html::encode("#{$depId} — " . $this->render('_dep_label', ['table' => $table, 'row' => $info['row']])) ?>
-                                    <span class="text-muted">(дубль #<?= $info['student_id'] ?>)</span>
+                                    <span class="text-muted">(#<?= $info['student_id'] ?>)</span>
                                 </label>
                             <?php endforeach; ?>
                         <?php endif; ?>
@@ -156,7 +156,7 @@ $labelMaps = [
                 <?= Html::a('Вернуться к списку', ['index'], ['class' => 'btn btn-default']) ?>
             </div>
 
-            <?php \yii\widgets\ActiveForm::end() ?>
+            <?php ActiveForm::end() ?>
         </div>
     </div>
 </div>

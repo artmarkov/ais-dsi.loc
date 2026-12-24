@@ -528,12 +528,4 @@ class LessonItems extends \artsoft\db\ActiveRecord
         return array_values($modelsProgress);
     }
 
-    public function beforeDelete()
-    {
-        $this->updated_at = time();
-        $this->updated_by = Yii::$app->user->identity->getId();
-        $this->save();
-        return parent::beforeDelete();
-    }
-
 }

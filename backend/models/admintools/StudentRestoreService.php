@@ -2,7 +2,9 @@
 
 namespace backend\models\admintools;
 
+use artsoft\helpers\RefBook;
 use artsoft\models\User;
+use common\models\students\Student;
 use common\models\user\UserCommon;
 use Yii;
 use yii\data\ActiveDataProvider;
@@ -261,15 +263,18 @@ class StudentRestoreService
                 $inserted = [];
 
                 foreach ($rows[$table] ?? [] as $pk => $payload) {
-                    if (self::rowExists($table, $pk)) {
+                    // ПРОВЕРКА: живая запись с таким id — пропускаем, ничего не вставляем
+                    if (self::rowExists($table, (int)$pk)) {
                         continue;
+                    }
+                    if ($table === 'user_common') {
+                        $payload = self::unbindBusyAccount($payload, (int)$pk);
                     }
                     self::insertFromPayload($table, $payload);
                     $restored++;
                     $inserted[$pk] = $payload;
                 }
 
-                // учётки — сразу после вставки user_common, пока модель видна
                 if ($table === 'user_common') {
                     foreach ($inserted as $ucId => $payload) {
                         self::createUserAccount($ucId, $payload);
@@ -296,6 +301,29 @@ class StudentRestoreService
         }
     }
 
+    /**
+     * Если user_id из истории уже занят другим живым профилем —
+     * снимаем привязку: восстановленный профиль возвращается «без учётки».
+     */
+    private static function unbindBusyAccount(array $payload, int $ucId): array
+    {
+        $userId = (int)($payload['user_id'] ?? 0);
+        if (!$userId) {
+            return $payload;
+        }
+        $usedBy = (new Query())
+            ->select('id')
+            ->from('user_common')
+            ->where(['user_id' => $userId])
+            ->andWhere(['<>', 'id', $ucId])
+            ->scalar();
+
+        if ($usedBy) {
+            Yii::warning("Восстановление user_common #{$ucId}: user_id {$userId} уже привязан к профилю #{$usedBy} — восстановлен без учётки.");
+            unset($payload['user_id']);
+        }
+        return $payload;
+    }
 
     private static function rowExists(string $table, int $pk): bool
     {
@@ -352,5 +380,31 @@ class StudentRestoreService
             throw new \RuntimeException("Не удалось создать учётную запись (user_id {$oldUserId})");
         }
     }
-
+    /**
+     * Универсальный вывод значения в человекочитаемом виде.
+     */
+    public static function displayValue($col, $value)
+    {
+        switch ($col) {
+            case 'birth_date':
+            case 'sert_date':
+                return $value ? Yii::$app->formatter->asDate($value, 'php:d.m.Y') : '';
+            case 'created_at':
+            case 'updated_at':
+                return $value ? Yii::$app->formatter->asDate($value, 'php:d.m.Y H:i:s') : '';
+            case 'created_by':
+            case 'updated_by':
+                return $value ? User::findOne($value)->username : '';
+            case 'gender':
+                return $value ? UserCommon::getGenderValue($value) : '';
+            case 'sert_name':
+                return $value ? Student::getDocumentValue($value) : '';
+            case 'user_category':
+                return $value ? UserCommon::getUserCategoryValue($value) : '';
+            case 'status':
+                return $value ? Student::getStatusValue($value) : '';
+            default:
+                return $value;
+        }
+    }
 }

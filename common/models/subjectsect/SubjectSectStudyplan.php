@@ -260,12 +260,4 @@ class SubjectSectStudyplan extends \artsoft\db\ActiveRecord
         return parent::beforeSave($insert);
     }
 
-//    public function beforeDelete()
-//    {
-//        $ids = $this->getTeachersLoads()->column();
-//        if ($ids) {
-//            TeachersLoad::deleteAll(['id' => $ids]);
-//        }
-//        return parent::beforeDelete();
-//    }
 }
