@@ -68,9 +68,9 @@ use artsoft\helpers\Html;
 </div>
 <?php
 $js = <<<JS
-$("select[name='Routine[cat_id]']").find(":selected").val() === '1005' ? $('.field-routine-users_id').show() : $('.field-routine-users_id').hide();
+$("select[name='Routine[cat_id]']").find(":selected").val() === '1005' || $("select[name='Routine[cat_id]']").find(":selected").val() === '1006' ? $('.field-routine-users_id').show() : $('.field-routine-users_id').hide();
 document.getElementById("routine-cat_id").onchange = function () {
- $(this).val() === '1005' ? $('.field-routine-users_id').show() : $('.field-routine-users_id').hide();
+ $(this).val() === '1005' || $(this).val() === '1006' ? $('.field-routine-users_id').show() : $('.field-routine-users_id').hide();
 }
 JS;
 

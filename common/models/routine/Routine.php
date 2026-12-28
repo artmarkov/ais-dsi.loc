@@ -213,6 +213,23 @@ class Routine extends ActiveRecord implements DataItem
             ->andWhere(['cat_id' => 1005])
             ->exists();
     }
+    /**
+     * Отпуск учебный пеподавателей
+     * @param $timestamp
+     * @param $users_id
+     * @return bool
+     */
+    public static function isVocationStudy($timestamp, $users_id)
+    {
+        return self::find()
+            ->where(['AND',
+                ['<=', 'start_date', $timestamp],
+                ['>=', 'end_date', $timestamp - 86399],
+            ])
+            ->andWhere(['users_id' => $users_id])
+            ->andWhere(['cat_id' => 1006])
+            ->exists();
+    }
 
     /**
      * Отпуск по болезни преподавателей и сотрудников - получаем список

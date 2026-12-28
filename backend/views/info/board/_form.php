@@ -86,20 +86,18 @@ use kartik\date\DatePicker;
                     <?= $form->field($model, 'status')->dropDownList(Board::getStatusList()); ?>
                 </div>
             </div>
-            <?php if (!$model->isNewRecord) : ?>
-                <div class="panel panel-info">
-                    <div class="panel-heading">
-                        Загруженные материалы
-                    </div>
-                    <div class="panel-body">
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], 'disabled' => false]) ?>
-                            </div>
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    Загруженные материалы
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <?= artsoft\fileinput\widgets\FileInput::widget(['model' => $model, 'options' => ['multiple' => true], 'disabled' => false]) ?>
                         </div>
                     </div>
                 </div>
-            <?php endif; ?>
+            </div>
         </div>
         <div class="panel-footer">
             <div class="form-group btn-group">

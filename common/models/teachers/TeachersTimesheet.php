@@ -26,6 +26,7 @@ class TeachersTimesheet
     const VOCATION = 'О'; // Отпуск
     const DAYOFF = 'В'; // Выходной
     const DISORDER = 'Б'; // Больничный
+    const VOCATION_STUDY = 'ОУ'; // Отпуск учебный
 
     protected $is_consult_confirm; // true - учитывать только утвержденные консультации
     protected $template_name;
@@ -247,13 +248,16 @@ class TeachersTimesheet
         $summ = $summ_15 = 0;
         $summ_disorder_15 = 0;
         $summ_disorder_30 = 0;
+        $summ_vocation_study_15 = 0;
+        $summ_vocation_study_30 = 0;
         for ($day = $day_in; $day <= $day_out; $day++) {
             $user_id = RefBook::find('teachers_users')->getValue($teachers_id);
             $timestamp = mktime(12, 0, 0, $this->mon, $day, $this->year); // середина суток
             $isDisorder = Routine::isDisorder($timestamp, $user_id);
+            $isVocationStudy = Routine::isVocationStudy($timestamp, $user_id);
             //echo '<pre>' . print_r([$day, $user_id, $isDisorder], true) . '</pre>';
             $time_consult = $this->getTeachersConsultDay($day, $direction_id, $direction_vid_id, $teachers_id);
-            if (!$isDisorder) {
+            if (!$isDisorder || !$isVocationStudy) {
                 $time_consult_15 += $day <= 15 ? $time_consult : null;
                 $time_consult_30 += $time_consult;
             }
@@ -275,6 +279,11 @@ class TeachersTimesheet
                 $summ_disorder_30 += $time_day;
                 $data['time'][$day] = null;
                 $data['status'][$day] = self::DISORDER;
+            } elseif ($isVocationStudy) {
+                $summ_vocation_study_15 += $day <= 15 ? $time_day : null;
+                $summ_vocation_study_30 += $time_day;
+                $data['time'][$day] = null;
+                $data['status'][$day] = self::VOCATION_STUDY;
             } elseif ($isVocation) {
                 $data['time'][$day] = null;
                 $data['status'][$day] = self::VOCATION;
@@ -289,8 +298,8 @@ class TeachersTimesheet
         }
         if ($summ > 0) {
             $time_total = $this->teachers_day_schedule_total[$direction_id][$direction_vid_id][$teachers_id] ?? null;
-            $data['time_total_15'] = $summ_disorder_15 > 0 ? $summ_15 - $summ_disorder_15 : ($time_total / 2) + $time_consult_15;
-            $data['time_total'] = !$this->is_avans ? $time_total + $time_consult_30 - $summ_disorder_30 : null;
+            $data['time_total_15'] = $summ_disorder_15 > 0 ? $summ_15 - $summ_disorder_15 - $summ_vocation_study_15 : ($time_total / 2) + $time_consult_15;
+            $data['time_total'] = !$this->is_avans ? $time_total + $time_consult_30 - $summ_disorder_30 - $summ_vocation_study_30 : null;
         }
         //        echo '<pre>' . print_r($data, true) . '</pre>';
         return $data;

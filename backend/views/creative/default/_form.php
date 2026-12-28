@@ -183,12 +183,13 @@ $readonly_dep = \artsoft\Art::isFrontend() ? true : $readonly;
                         </div>
                     </div>
                 </div>
-
+            <?php if (!$model->isNewRecord) : ?>
             <div class="row">
                 <div class="col-sm-12">
                     <?= $form->field($model, 'efficiency_flag')->checkbox(['disabled' => $readonly]) ?>
                 </div>
             </div>
+            <?php endif; ?>
             <div id="efficiencyOpen">
                 <?php if (isset($modelsEfficiency)): ?>
                     <?php if (!$model->isNewRecord) : ?>
