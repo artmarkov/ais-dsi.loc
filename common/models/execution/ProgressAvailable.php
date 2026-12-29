@@ -4,11 +4,14 @@ namespace common\models\execution;
 
 use artsoft\Art;
 use artsoft\helpers\ArtHelper;
+use artsoft\helpers\RefBook;
+use artsoft\models\User;
 use common\models\education\ProgressConfirm;
 use common\models\education\ProgressConfirmIndiv;
 use common\models\education\StudyplanSubjectTeachersView;
 use common\models\routine\Routine;
 use common\models\studyplan\StudyplanSubjectHist;
+use common\models\teachers\Teachers;
 use common\models\user\UserCommon;
 use yii\db\Query;
 use yii\helpers\ArrayHelper;
@@ -59,6 +62,23 @@ class ProgressAvailable
         $this->teachersProgress = $this->getProgressData();
         $this->teachersProgressConfirm = $this->getProgressDataConfirm();
         $this->teachersProgressIndivConfirm = $this->getProgressDataIndivConfirm();
+    }
+
+    public static function isOwnTeacher()
+    {
+        $userId = Yii::$app->user->identity->getId();
+        $teachers_id = RefBook::find('users_teachers')->getValue($userId) ?? null;
+        return $teachers_id;
+    }
+
+    public static function isSignerAvailable()
+    {
+        return array_keys(Teachers::getTeachersByIds(User::getUsersByRole('signerProgress')));
+    }
+
+    public static function isSigner()
+    {
+        return in_array(self::isOwnTeacher(), self::isSignerAvailable()) || Yii::$app->user->isSuperadmin;
     }
 
     protected function getRoutine()
@@ -267,7 +287,7 @@ class ProgressAvailable
     {
         $check[] = '<i class="fa fa-check-square-o" aria-hidden="true" style="color: green"></i> - Журнал заполнен';
         $check[] = '<i class="fa fa-square-o" aria-hidden="true" style="color: red"></i> - Не заполнена дата';
-        $check[] = '<i class="fa fa-square-o" aria-hidden="true" style="color: orange"></i> - Не проставлена оценка';
+        $check[] = '<i class="fa fa-square-o" aria-hidden="true" style="color: orange"></i> - Не проставлена оценка или посещение *';
 
         return implode('<br/>', $check);
 

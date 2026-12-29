@@ -4,6 +4,7 @@ namespace common\models\education;
 
 use artsoft\behaviors\MaskOnReadBehavior;
 use artsoft\helpers\RefBook;
+use artsoft\models\User;
 use common\models\teachers\Teachers;
 use Yii;
 use yii\behaviors\BlameableBehavior;
@@ -28,7 +29,7 @@ use yii\behaviors\TimestampBehavior;
  * @property Teachers $teachers
  * @property Teachers $teachersSign
  */
-class ProgressConfirm  extends \artsoft\db\ActiveRecord
+class ProgressConfirm extends \artsoft\db\ActiveRecord
 {
     public $admin_flag;
 
@@ -170,23 +171,24 @@ class ProgressConfirm  extends \artsoft\db\ActiveRecord
 
     public function modifMessage()
     {
-        $receiverId =  RefBook::find('teachers_users')->getValue($this->teachers_id);
+        $receiverId = RefBook::find('teachers_users')->getValue($this->teachers_id);
         Yii::$app->mailbox->send($receiverId, 'modif', $this, $this->sign_message);
     }
 
     public function approveMessage()
     {
-        $receiverId =  RefBook::find('teachers_users')->getValue($this->teachers_id);
+        $receiverId = RefBook::find('teachers_users')->getValue($this->teachers_id);
         Yii::$app->mailbox->send($receiverId, 'approve', $this, $this->sign_message);
     }
 
     public function sendApproveMessage()
     {
-        $receiverId =  RefBook::find('teachers_users')->getValue($this->teachers_sign);
+        $receiverId = RefBook::find('teachers_users')->getValue($this->teachers_sign);
         Yii::$app->mailbox->send($receiverId, 'send_approve', $this, $this->sign_message);
     }
 
-    public function getSubject() {
+    public function getSubject()
+    {
         return RefBook::find('sect_name_2')->getValue($this->subject_sect_studyplan_id);
     }
 
@@ -198,4 +200,17 @@ class ProgressConfirm  extends \artsoft\db\ActiveRecord
             ->orderBy('id DESC')
             ->scalar();
     }
+
+    public static function isOwnTeacher()
+    {
+        $userId = Yii::$app->user->identity->getId();
+        $teachers_id = RefBook::find('users_teachers')->getValue($userId) ?? null;
+        return $teachers_id;
+    }
+
+    public function isSigner()
+    {
+        return $this->teachers_sign == self::isOwnTeacher();
+    }
+
 }

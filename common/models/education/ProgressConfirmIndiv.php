@@ -177,4 +177,16 @@ class ProgressConfirmIndiv  extends \artsoft\db\ActiveRecord
             ->orderBy('id DESC')
             ->scalar();
     }
+
+    public static function isOwnTeacher()
+    {
+        $userId = Yii::$app->user->identity->getId();
+        $teachers_id = RefBook::find('users_teachers')->getValue($userId) ?? null;
+        return $teachers_id;
+    }
+
+    public function isSigner()
+    {
+        return $this->teachers_sign == self::isOwnTeacher();
+    }
 }

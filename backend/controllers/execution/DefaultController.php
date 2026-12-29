@@ -189,7 +189,7 @@ class DefaultController extends MainController
                         $model->teachers_id = $teachers_id;
                         $model->timestamp_month = $timestamp_in;
                         $model->subject_sect_studyplan_id = $subject_sect_studyplan_id;
-                        $model->teachers_sign = ProgressConfirm::getLastSigner($teachers_id);
+                        $model->teachers_sign = ProgressConfirm::isOwnTeacher();
                     }
                     $model->save(false);
                 } else {
@@ -203,7 +203,7 @@ class DefaultController extends MainController
                         $model->teachers_id = $teachers_id;
                         $model->timestamp_month = $timestamp_in;
                         $model->subject_key = $subject_key;
-                        $model->teachers_sign = ProgressConfirmIndiv::getLastSigner($teachers_id);
+                        $model->teachers_sign = ProgressConfirmIndiv::isOwnTeacher();
                     }
                     $model->save(false);
                 }

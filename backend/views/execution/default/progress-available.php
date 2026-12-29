@@ -7,6 +7,7 @@ use artsoft\helpers\RefBook;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\widgets\Pjax;
+use common\models\execution\ProgressAvailable;
 
 
 $teachers_list = RefBook::find('teachers_fio')->getList();
@@ -41,7 +42,7 @@ $columns = [
     ['class' => 'artsoft\grid\CheckboxColumn', 'options' => ['style' => 'width:10px'], 'checkboxOptions' => function ($models, $key, $index, $column) {
         return ['value' => ($models['timestamp_in'] . '||' . $models['teachers_id'] . '||' . $models['subject_sect_studyplan_id']. '||' . $models['subject_key'])];
     },
-        'visible' => \artsoft\Art::isBackend(),
+        'visible' => \artsoft\Art::isBackend() && ProgressAvailable::isSigner(),
     ],
     [
         'attribute' => 'sect_name',
@@ -124,7 +125,7 @@ $columns = [
                             'type' => '',
                             'footer' => \common\models\execution\ProgressAvailable::getCheckLabelHints(),
                         ],
-                        'bulkActionOptions' => \artsoft\Art::isBackend() ? [
+                        'bulkActionOptions' =>  artsoft\Art::isBackend() && ProgressAvailable::isSigner() ? [
                             'gridId' => 'studyplan-progress-grid',
                             'actions' =>  [
                                 Url::to(['bulk-status', 'status' => 1]) => 'Перевести в статус "Проверено"',
