@@ -169,6 +169,9 @@ foreach ($model['lessonDates'] as $id => $name) {
         'format' => 'raw',
 //        'headerOptions' => ['style' => 'height: 50px;'],
 //        'contentOptions' => ['style'=>'padding:0px 0px 0px 30px;vertical-align: middle;'],
+        'contentOptions' => function ($models) use($name) {
+            return  isset($models[$name]) && $models[$name] == 'б/л' ? ['class' => 'danger', 'style' => 'white-space:nowrap;'] : ['class' => ''];
+        },
     ];
 }
 /*foreach ($model['certif'] as $id => $name) {

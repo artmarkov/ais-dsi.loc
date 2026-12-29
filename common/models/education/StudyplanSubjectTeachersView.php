@@ -99,7 +99,7 @@ class StudyplanSubjectTeachersView extends \artsoft\db\ActiveRecord
         return $this->hasOne(Teachers::class, ['id' => 'teachers_id']);
     }
 
-    public static function getDataSect($model_date, $subject_sect_id, $editTable = true, $history = false)
+    public static function getDataSect($model_date, $subject_sect_id, $editTable = true, $readonly = false)
     {
         $mark_list = LessonMark::getMarkLabelForStudent([LessonMark::PRESENCE, LessonMark::MARK, LessonMark::OFFSET_NONOFFSET, LessonMark::REASON_ABSENCE]);
         $mark_list_sertif = LessonMark::getMarkLabelForStudent([LessonMark::MARK, LessonMark::OFFSET_NONOFFSET, LessonMark::REASON_ABSENCE]);
@@ -135,7 +135,7 @@ class StudyplanSubjectTeachersView extends \artsoft\db\ActiveRecord
                 ->asArray()->all();
 
             $modelsProgress = self::find()
-                ->select(['subject_sect_id', 'subject_sect_studyplan_id', 'sect_name', 'studyplan_subject_id', 'studyplan_id', 'student_id', 'student_fullname'])
+                ->select(['subject_sect_id', 'subject_sect_studyplan_id', 'sect_name', 'studyplan_subject_id', 'studyplan_id', 'student_id', 'student_fullname', 'teachers_id'])
                 ->distinct()
                 ->where(['subject_sect_studyplan_id' => $model_date->subject_sect_studyplan_id])
                 ->andWhere(['OR',
@@ -202,11 +202,22 @@ class StudyplanSubjectTeachersView extends \artsoft\db\ActiveRecord
             $data[$item]['studyplan_id'] = $modelProgress->studyplan_id;
             $data[$item]['student_id'] = $modelProgress->student_id;
             $data[$item]['student_fio'] = $modelProgress->student_fullname;
+            $data[$item]['teachers_id'] = $modelProgress->teachers_id;
+
+            $user_id = RefBook::find('teachers_users')->getValue($modelProgress->teachers_id);
 
             if (isset($modelsMarks[$modelProgress->studyplan_subject_id])) {
                 foreach ($modelsMarks[$modelProgress->studyplan_subject_id] as $id => $mark) {
+                    $isDisorder = Routine::isDisorder($mark->lesson_date, $user_id);
                     $date_label = Yii::$app->formatter->asDate($mark->lesson_date, 'php:d.m.Y');
-                    $data[$item][$date_label] = self::getEditableForm($mark_list, $mark);
+                    if($readonly) {
+                        $data[$item][$date_label] = self::getEditableForm($mark_list, $mark);
+                    } else {
+                        $data[$item][$date_label] = $mark['mark_label'] . ($mark['mark_label'] ? '<span style="font-size: 6pt;">' . $mark['test_name_short'] . '</span>' : '');
+                    }
+                    if ($isDisorder) {
+                        $data[$item][$date_label] = 'б/л';
+                    }
                 }
             }
             if (isset($modelsMarksProtocol[$modelProgress->studyplan_subject_id])) {
@@ -333,8 +344,11 @@ class StudyplanSubjectTeachersView extends \artsoft\db\ActiveRecord
             $data[$item]['subject'] = $modelProgress['subject'];
             $data[$item]['teachers_id'] = $modelProgress['teachers_id'];
 
+            $user_id = RefBook::find('teachers_users')->getValue($modelProgress['teachers_id']);
+
             if (isset($modelsMarks[$modelProgress['teachers_id']][$modelProgress['studyplan_subject_id']])) {
                 foreach ($modelsMarks[$modelProgress['teachers_id']][$modelProgress['studyplan_subject_id']] as $id => $mark) {
+                    $isDisorder = Routine::isDisorder($mark['lesson_date'], $user_id);
 //                    echo '<pre>' . print_r($mark, true) . '</pre>';
                     $date_label = Yii::$app->formatter->asDate($mark['lesson_date'], 'php:d.m.Y');
                     if (\artsoft\Art::isFrontend()) {
@@ -350,7 +364,15 @@ class StudyplanSubjectTeachersView extends \artsoft\db\ActiveRecord
                         $helpIcon .= \artsoft\helpers\Html::endTag('span');
                         $data[$item][$date_label] = $helpIcon;
                     } else {
-                        $data[$item][$date_label] = !$readonly ? self::getEditableForm($mark_list, $mark) . ($mark['mark_label'] ? '<span style="font-size: 6pt;">' . $mark['test_name_short'] . '</span>' : '') : $mark->mark_label . ($mark->mark_label ? '<span style="font-size: 6pt;">' . $mark->test_name_short . '</span>' : '');
+                        if($readonly) {
+                            $data[$item][$date_label] = self::getEditableForm($mark_list, $mark) . ($mark['mark_label'] ? '<span style="font-size: 6pt;">' . $mark['test_name_short'] . '</span>' : '');
+                        } else {
+                            $data[$item][$date_label] = $mark['mark_label'] . ($mark['mark_label'] ? '<span style="font-size: 6pt;">' . $mark['test_name_short'] . '</span>' : '');
+                        }
+                        if ($isDisorder) {
+                            $data[$item][$date_label] = 'б/л';
+                        }
+                        // $data[$item][$date_label] = !$readonly ? self::getEditableForm($mark_list, $mark) . ($mark['mark_label'] ? '<span style="font-size: 6pt;">' . $mark['test_name_short'] . '</span>' : '') : $mark->mark_label . ($mark->mark_label ? '<span style="font-size: 6pt;">' . $mark->test_name_short . '</span>' : '');
                     }
                 }
             }
@@ -513,7 +535,15 @@ class StudyplanSubjectTeachersView extends \artsoft\db\ActiveRecord
             if (isset($modelsMarks[$modelProgress['studyplan_subject_id']])) {
                 foreach ($modelsMarks[$modelProgress['studyplan_subject_id']] as $id => $mark) {
                     $date_label = Yii::$app->formatter->asDate($mark->lesson_date, 'php:d.m.Y');
-                    $data[$item][$date_label] = $editTable && !(\artsoft\Art::isFrontend() && $disorder_data[$mark->lesson_date]) ? self::getEditableForm($mark_list, $mark, $teachers_id) : $mark->mark_label;
+
+                    if ($editTable) {
+                        $data[$item][$date_label] = self::getEditableForm($mark_list, $mark, $teachers_id);
+                    } else {
+                        $data[$item][$date_label] = $mark->mark_label ?? '';
+                    }
+                    if ($disorder_data[$mark->lesson_date]) {
+                        $data[$item][$date_label] = 'б/л';
+                    }
                 }
             }
             if (isset($modelsMarksProtocol[$modelProgress['studyplan_subject_id']])) {
@@ -715,7 +745,16 @@ class StudyplanSubjectTeachersView extends \artsoft\db\ActiveRecord
             if (isset($modelsMarks[$modelProgress['subject_sect_studyplan_id']][$modelProgress['studyplan_subject_id']])) {
                 foreach ($modelsMarks[$modelProgress['subject_sect_studyplan_id']][$modelProgress['studyplan_subject_id']] as $id => $mark) {
                     $date_label = Yii::$app->formatter->asDate($mark['lesson_date'], 'php:d.m.Y');
-                    $data[$item][$date_label] = $editTable && !(\artsoft\Art::isFrontend() && $disorder_data[$mark['lesson_date']]) ? self::getEditableForm($mark_list, $mark, $teachers_id) . ($mark['mark_label'] ? '<span style="font-size: 6pt;">' . $mark['test_name_short'] . '</span>' : '') : ($mark['mark_label'] ?? '');
+
+                    if($editTable) {
+                        $data[$item][$date_label] = self::getEditableForm($mark_list, $mark, $teachers_id) . ($mark['mark_label'] ? '<span style="font-size: 6pt;">' . $mark['test_name_short'] . '</span>' : '');
+                    } else {
+                        $data[$item][$date_label] = $mark['mark_label'] ?? '';
+                    }
+                    if ($disorder_data[$mark['lesson_date']]) {
+                        $data[$item][$date_label] = 'б/л';
+                    }
+                    //$data[$item][$date_label] = $editTable && !$disorder_data[$mark['lesson_date']] ? self::getEditableForm($mark_list, $mark, $teachers_id) . ($mark['mark_label'] ? '<span style="font-size: 6pt;">' . $mark['test_name_short'] . '</span>' : '') : ($mark['mark_label'] ?? '');
                 }
             }
             if (isset($modelsMarksProtocol[$modelProgress['studyplan_subject_id']])) {

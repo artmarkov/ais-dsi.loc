@@ -11,11 +11,16 @@ use yii\widgets\Pjax;
 $this->title = Yii::t('art/guide', 'Group Progress');
 $this->params['breadcrumbs'][] = $this->title;
 //echo '<pre>' . print_r(\yii\helpers\ArrayHelper::toArray($models), true) . '</pre>'; die();
-$is_schedule_exists = SubjectScheduleStudyplanView::getScheduleIsExist($models['data'][0]['subject_sect_studyplan_id'], 0);
+$is_schedule_exists = false;
+$lessons = [];
 
-$lessonDates = \yii\helpers\ArrayHelper::getColumn($models['data'][0]['lesson_timestamp'], 'lesson_date');
-$lessonItems = LessonItems::isLessonAllExist($models['data'][0]['subject_sect_studyplan_id'], 0, $lessonDates);
-$lessons = \yii\helpers\ArrayHelper::index($lessonItems, 'lesson_date');
+//echo '<pre>' . print_r($model, true) . '</pre>'; die();
+if(isset($model['data'][0])) { // отсекаем, если не выбрана группа и список пуст
+    $is_schedule_exists = SubjectScheduleStudyplanView::getScheduleIsExist($models['data'][0]['subject_sect_studyplan_id'], 0);
+    $lessonDates = \yii\helpers\ArrayHelper::getColumn($models['data'][0]['lesson_timestamp'], 'lesson_date');
+    $lessonItems = LessonItems::isLessonAllExist($models['data'][0]['subject_sect_studyplan_id'], 0, $lessonDates);
+    $lessons = \yii\helpers\ArrayHelper::index($lessonItems, 'lesson_date');
+}
 
 $editMarks = function ($models, $key, $index, $widget) use($is_schedule_exists, $lessons) {
     $content = [];
@@ -96,6 +101,9 @@ foreach ($models['lessonDates'] as $id => $name) {
         'attribute' => $name,
         'label' => $models['attributes'][$name],
         'format' => 'raw',
+        'contentOptions' => function ($models) use($name) {
+            return  isset($models[$name]) && $models[$name] == 'б/л' ? ['class' => 'danger', 'style' => 'white-space:nowrap;'] : ['class' => ''];
+        },
     ];
 }
 $columns[] = [
