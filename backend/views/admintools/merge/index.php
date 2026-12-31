@@ -47,7 +47,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             'view' => function ($url, $m)  {
                                 $firstId = intval(explode(',', $m['ids'])[0]);
                                 return \artsoft\helpers\Html::a(
-                                    '<span class="glyphicon glyphicon-scissors" aria-hidden="true"></span>',
+                                    '<span class="glyphicon glyphicon-transfer" aria-hidden="true"></span>',
                                     ['view', 'id' => $firstId],
                                     ['title' => 'Объединение', 'data-pjax' => '0']
                                 );
