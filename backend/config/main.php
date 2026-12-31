@@ -5,7 +5,7 @@ $params = array_merge(
     require(__DIR__ . '/params.php')
 );
 
-$config =  [
+$config = [
     'catchAll' => env('MAINTENANCE', false) ? ['/service/maintenance'] : false,
     'id' => 'backend',
     'homeUrl' => '/admin',
@@ -26,8 +26,8 @@ $config =  [
             'class' => 'artsoft\settings\SettingsModule',
         ],
         'monitor' => [
-             'class' => \zhuravljov\yii\queue\monitor\Module::class,
-         ],
+            'class' => \zhuravljov\yii\queue\monitor\Module::class,
+        ],
         'queue-schedule' => [
             'class' => 'artsoft\queue\Module',
         ],
@@ -40,7 +40,7 @@ $config =  [
             'uploadPath' => 'uploads/fileinput',
             'webPath' => 'common/uploads/fileinput'
         ],
-        'treemanager' =>  [
+        'treemanager' => [
             'class' => '\kartik\tree\Module',
             // other module settings, refer detailed documentation
         ],
@@ -55,9 +55,15 @@ $config =  [
         'assetManager' => [
             'bundles' => [
                 'yii\bootstrap\BootstrapAsset' => [
-                   // 'sourcePath' => '@artsoft/assets/theme/bootswatch/custom',
+                    // 'sourcePath' => '@artsoft/assets/theme/bootswatch/custom',
                     'sourcePath' => '@artsoft/assets/theme/bootstrap/dist/css',
                     'css' => ['bootstrap.css']
+                ],
+                'himiklab\sortablegrid\SortableGridAsset' => [
+                    'basePath' => '@webroot',
+                    'baseUrl' => '@web',
+                    'js' => ['js/sortable-grid.js'],
+                    'css' => ['css/sortable-grid.css'],
                 ],
             ],
         ],
@@ -99,9 +105,9 @@ $config =  [
         ],
         'errorHandler' => [
             'errorAction' => 'site/error',
-        ],     
+        ],
     ],
-     'container' => [
+    'container' => [
         'singletons' => [
             \zhuravljov\yii\queue\monitor\Env::class => [
                 'cache' => 'cache',

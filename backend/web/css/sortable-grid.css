@@ -1,0 +1,4 @@
+#sortable-grid tbody tr { cursor: default; }
+.drag-handle { cursor: grab; color: #999; padding: 0 4px; }
+.drag-handle:hover { color: #333; }
+.drag-handle:active { cursor: grabbing; }
